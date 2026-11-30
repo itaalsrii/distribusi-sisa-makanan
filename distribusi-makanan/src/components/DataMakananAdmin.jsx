@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./DataMakananAdmin.css";
@@ -31,24 +32,28 @@ function LogoSurplus() {
   );
 }
 
-// Logo buku catatan merah dengan tudung saji (cloche) untuk judul Kelola Data Makanan
+// Logo buku catatan dengan tudung saji
 function IkonMakanan() {
   return (
     <svg viewBox="0 0 44 50" aria-hidden="true">
-      {/* Sampul buku */}
       <rect width="44" height="50" rx="4" fill="#E52529" />
 
-      {/* Garis jilid */}
-      <path d="M11.5 3v44" stroke="#000" strokeOpacity="0.18" strokeWidth="1" />
+      <path
+        d="M11.5 3v44"
+        stroke="#000"
+        strokeOpacity="0.18"
+        strokeWidth="1"
+      />
 
-      {/* Cincin spiral */}
       <g stroke="#FFF" strokeWidth="2.2" strokeLinecap="round">
         <path d="M3 8h7M3 16.5h7M3 25h7M3 33.5h7M3 42h7" />
       </g>
 
-      {/* Tudung saji */}
       <circle cx="27.5" cy="16.2" r="1.7" fill="#FFF" />
-      <path d="M16.5 29a11 11 0 0 1 22 0z" fill="#FFF" />
+      <path
+        d="M16.5 29a11 11 0 0 1 22 0z"
+        fill="#FFF"
+      />
       <path
         d="M21 27.5a6.5 6.5 0 0 1 4.5-5.5"
         fill="none"
@@ -56,7 +61,14 @@ function IkonMakanan() {
         strokeWidth="1.6"
         strokeLinecap="round"
       />
-      <rect x="13.5" y="31.5" width="28" height="2.6" rx="1.3" fill="#FFF" />
+      <rect
+        x="13.5"
+        y="31.5"
+        width="28"
+        height="2.6"
+        rx="1.3"
+        fill="#FFF"
+      />
     </svg>
   );
 }
@@ -75,7 +87,9 @@ function IkonCari() {
 // Membaca data makanan dari localStorage
 const bacaMakanan = () => {
   try {
-    const data = JSON.parse(localStorage.getItem(MAKANAN_KEY) || "[]");
+    const data = JSON.parse(
+      localStorage.getItem(MAKANAN_KEY) || "[]"
+    );
 
     if (!Array.isArray(data)) return [];
 
@@ -86,6 +100,15 @@ const bacaMakanan = () => {
         ...item,
         id: item.id ?? `makanan-${index}`,
         nama: item.makanan || item.nama || "-",
+
+        // Mengambil nama toko, restoran, atau usaha Mitra
+        namaUsaha:
+          item.restoran ||
+          item.namaToko ||
+          item.namaRestoran ||
+          item.namaUsaha ||
+          "-",
+
         harga: item.harga ?? "Gratis",
         jumlah,
         ketersediaan: `${jumlah} porsi`,
@@ -101,7 +124,10 @@ const bacaMakanan = () => {
 // Membaca data klaim
 const bacaKlaim = () => {
   try {
-    const data = JSON.parse(localStorage.getItem(KLAIM_KEY) || "[]");
+    const data = JSON.parse(
+      localStorage.getItem(KLAIM_KEY) || "[]"
+    );
+
     return Array.isArray(data) ? data : [];
   } catch (error) {
     console.error("Gagal membaca data klaim:", error);
@@ -128,7 +154,7 @@ const formatHarga = (harga) => {
   return `Rp ${Number(harga).toLocaleString("id-ID")}`;
 };
 
-/* ---------- Komponen ---------- */
+/* ---------- Komponen Utama ---------- */
 
 function DashboardMakanan() {
   const [makanan, setMakanan] = useState(() => bacaMakanan());
@@ -137,7 +163,7 @@ function DashboardMakanan() {
 
   const location = useLocation();
 
-  // Menghitung porsi dari klaim yang sudah selesai
+  // Menghitung jumlah makanan yang sudah tersalurkan
   const hitungTersalurkan = (item) => {
     return klaim
       .filter(
@@ -145,13 +171,17 @@ function DashboardMakanan() {
           String(data.idMakanan) === String(item.id) &&
           String(data.status).toLowerCase().trim() === "selesai"
       )
-      .reduce((total, data) => total + Number(data.jumlah || 0), 0);
+      .reduce(
+        (total, data) => total + Number(data.jumlah || 0),
+        0
+      );
   };
 
   // Menyimpan perubahan data makanan
   const simpanMakanan = (daftar) => {
     localStorage.setItem(MAKANAN_KEY, JSON.stringify(daftar));
     setMakanan(bacaMakanan());
+
     window.dispatchEvent(new Event("surplus-food-updated"));
   };
 
@@ -178,7 +208,7 @@ function DashboardMakanan() {
     };
   }, []);
 
-  // Pencarian berdasarkan data makanan
+  // Pencarian berdasarkan makanan, nama usaha, harga, dan alamat
   const hasilPencarian = useMemo(() => {
     const keyword = pencarian.toLowerCase().trim();
 
@@ -187,25 +217,33 @@ function DashboardMakanan() {
     return makanan.filter((item) =>
       [
         item.nama,
+        item.namaUsaha,
         formatHarga(item.harga),
         String(item.jumlah),
         item.ketersediaan,
         String(hitungTersalurkan(item)),
         item.alamat,
-      ].some((nilai) => String(nilai).toLowerCase().includes(keyword))
+      ].some((nilai) =>
+        String(nilai).toLowerCase().includes(keyword)
+      )
     );
   }, [makanan, klaim, pencarian]);
 
   // Menghapus makanan
   const hapusMakanan = (id) => {
-    if (!window.confirm("Yakin ingin menghapus data makanan ini?")) {
+    if (
+      !window.confirm("Yakin ingin menghapus data makanan ini?")
+    ) {
       return;
     }
 
-    const daftarAsli = JSON.parse(localStorage.getItem(MAKANAN_KEY) || "[]");
+    const daftarAsli = JSON.parse(
+      localStorage.getItem(MAKANAN_KEY) || "[]"
+    );
 
     const daftarBaru = daftarAsli.filter(
-      (item, index) => String(item.id ?? `makanan-${index}`) !== String(id)
+      (item, index) =>
+        String(item.id ?? `makanan-${index}`) !== String(id)
     );
 
     simpanMakanan(daftarBaru);
@@ -219,7 +257,9 @@ function DashboardMakanan() {
 
     const harga = window.prompt(
       "Harga makanan (isi 0 jika gratis):",
-      String(item.harga === "Gratis" ? 0 : item.harga).replace(/^Rp\s*/i, "")
+      String(
+        item.harga === "Gratis" ? 0 : item.harga
+      ).replace(/^Rp\s*/i, "")
     );
 
     if (harga === null || !harga.trim()) return;
@@ -242,7 +282,9 @@ function DashboardMakanan() {
 
     if (alamat === null || !alamat.trim()) return;
 
-    const daftarAsli = JSON.parse(localStorage.getItem(MAKANAN_KEY) || "[]");
+    const daftarAsli = JSON.parse(
+      localStorage.getItem(MAKANAN_KEY) || "[]"
+    );
 
     const indexMakanan = daftarAsli.findIndex(
       (data, index) =>
@@ -270,6 +312,7 @@ function DashboardMakanan() {
     simpanMakanan(daftarAsli);
   };
 
+  // Navigasi Admin
   const menu = [
     { label: "Beranda", to: "/admin" },
     { label: "Data Pengguna", to: "/admin/pengguna" },
@@ -279,6 +322,7 @@ function DashboardMakanan() {
 
   return (
     <div className="users-page">
+      {/* Navbar */}
       <header className="users-navbar">
         <Link to="/admin" className="users-brand">
           <div className="users-brand-icon">
@@ -304,6 +348,7 @@ function DashboardMakanan() {
         <AdminProfile />
       </header>
 
+      {/* Konten utama */}
       <main className="makanan-main">
         <section className="makanan-titlebar">
           <div className="makanan-title-icon" aria-hidden="true">
@@ -316,6 +361,7 @@ function DashboardMakanan() {
           </div>
         </section>
 
+        {/* Pencarian */}
         <div className="makanan-toolbar">
           <label className="makanan-search">
             <span className="makanan-search-icon" aria-hidden="true">
@@ -324,14 +370,17 @@ function DashboardMakanan() {
 
             <input
               type="search"
-              placeholder="Cari makanan atau restoran..."
+              placeholder="Cari makanan, toko, atau restoran..."
               value={pencarian}
-              onChange={(event) => setPencarian(event.target.value)}
+              onChange={(event) =>
+                setPencarian(event.target.value)
+              }
               aria-label="Cari data makanan"
             />
           </label>
         </div>
 
+        {/* Tabel makanan */}
         <section
           className="makanan-table-panel"
           aria-label="Tabel data makanan"
@@ -341,6 +390,7 @@ function DashboardMakanan() {
               <thead>
                 <tr>
                   <th>Nama Makanan</th>
+                  <th>Nama Toko/Restoran/Usaha</th>
                   <th>Harga</th>
                   <th>Tersalurkan</th>
                   <th>Ketersediaan</th>
@@ -354,16 +404,18 @@ function DashboardMakanan() {
                   hasilPencarian.map((item) => (
                     <tr key={item.id}>
                       <td>{item.nama}</td>
+                      <td>{item.namaUsaha}</td>
                       <td>{formatHarga(item.harga)}</td>
                       <td>{hitungTersalurkan(item)} porsi</td>
 
-                      {/* Tetap menampilkan jumlah awal dari Mitra */}
+                      {/* Ketersediaan tetap jumlah awal dari Mitra */}
                       <td>{item.ketersediaan}</td>
 
                       <td>{item.alamat}</td>
 
                       <td>
                         <div className="makanan-actions">
+                          {/* Tombol edit */}
                           <button
                             type="button"
                             className="makanan-action-btn"
@@ -371,12 +423,16 @@ function DashboardMakanan() {
                             aria-label={`Edit ${item.nama}`}
                             title="Edit"
                           >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <svg
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                            >
                               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
                               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
                             </svg>
                           </button>
 
+                          {/* Tombol hapus */}
                           <button
                             type="button"
                             className="makanan-action-btn"
@@ -384,7 +440,10 @@ function DashboardMakanan() {
                             aria-label={`Hapus ${item.nama}`}
                             title="Hapus"
                           >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <svg
+                              viewBox="0 0 24 24"
+                              aria-hidden="true"
+                            >
                               <path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 10v8M14 10v8" />
                             </svg>
                           </button>
@@ -394,7 +453,7 @@ function DashboardMakanan() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="6" className="makanan-empty">
+                    <td colSpan="7" className="makanan-empty">
                       {makanan.length === 0
                         ? "Belum ada data makanan dari Mitra."
                         : "Data makanan tidak ditemukan."}
@@ -407,6 +466,7 @@ function DashboardMakanan() {
         </section>
       </main>
 
+      {/* Footer */}
       <footer className="makanan-footer">
         © 2026 Surplus - Platform Distribusi Makanan Berlebih.
       </footer>

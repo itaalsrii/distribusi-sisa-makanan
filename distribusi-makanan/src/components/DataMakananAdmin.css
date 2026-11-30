@@ -1,48 +1,452 @@
-/* Data Makanan Admin - tema Surplus */
-* { box-sizing:border-box; }
-.makanan-dashboard { min-height:100vh; display:flex; flex-direction:column; background:#16171A; color:#F5F5F5; font-family:Arial,Helvetica,sans-serif; }
-.makanan-navbar { min-height:64px; padding:10px 20px; display:flex; align-items:center; gap:20px; background:#29292C; border-bottom:1px solid #48484C; }
-.makanan-brand { display:inline-flex; align-items:center; gap:8px; color:#E52529; text-decoration:none; font-size:18px; font-weight:700; white-space:nowrap; }
-.makanan-brand-logo { width:36px; height:36px; display:grid; place-items:center; border-radius:8px; color:#FFF; background:#E52529; font-size:22px; }
-.makanan-nav { display:flex; align-items:center; justify-content:flex-end; gap:14px; margin-left:auto; }
-.makanan-nav a { padding:8px 12px; color:#E1E1E3; text-decoration:none; font-size:13px; border-radius:6px; white-space:nowrap; }
-.makanan-nav a:hover,.makanan-nav a.active { color:#FFF; background:#E52529; }
-.makanan-profile { min-width:44px; display:flex; flex-direction:column; align-items:center; gap:2px; color:#F5F5F5; font-size:11px; }
-.makanan-avatar { width:22px; height:22px; display:grid; place-items:center; border:2px solid #DADADD; border-radius:50%; color:#DADADD; font-size:11px; }
-.makanan-main { flex:1; padding:18px 22px 24px; }
+
+/* Data Makanan Admin - Tema Surplus */
+* {
+  box-sizing: border-box;
+}
+
+.users-page,
+.makanan-dashboard {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #16171A;
+  color: #F5F5F5;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ==============================
+   NAVBAR
+============================== */
+.users-navbar,
+.makanan-navbar {
+  min-height: 64px;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: #29292C;
+  border-bottom: 1px solid #48484C;
+}
+
+.users-brand,
+.makanan-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #E52529;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.users-brand-icon,
+.makanan-brand-logo {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  color: #FFF;
+  background: #E52529;
+  font-size: 22px;
+}
+
+.users-brand-icon svg,
+.makanan-brand-logo svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.makanan-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.makanan-nav-link,
+.makanan-nav a {
+  padding: 8px 12px;
+  color: #E1E1E3;
+  text-decoration: none;
+  font-size: 13px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.makanan-nav-link:hover,
+.makanan-nav-link.active,
+.makanan-nav a:hover,
+.makanan-nav a.active {
+  color: #FFF;
+  background: #E52529;
+}
+
+/* Profil Admin */
+.makanan-profile {
+  min-width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #F5F5F5;
+  font-size: 11px;
+}
+
+.makanan-avatar {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #DADADD;
+  border-radius: 50%;
+  color: #DADADD;
+  font-size: 11px;
+}
+
+/* ==============================
+   KONTEN UTAMA
+============================== */
+.makanan-main {
+  flex: 1;
+  padding: 18px 22px 24px;
+}
 
 /* Judul halaman */
-.makanan-titlebar { min-height:70px; display:flex; align-items:center; gap:12px; padding:12px 14px; background:#29292C; border:1px solid #38383C; border-radius:7px; }
+.makanan-titlebar {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #29292C;
+  border: 1px solid #38383C;
+  border-radius: 7px;
+}
 
-/* Logo buku catatan + tudung saji (SVG sudah membawa kotak merahnya sendiri) */
-.makanan-title-icon { width:40px; height:46px; flex:0 0 40px; display:block; background:transparent; border-radius:0; }
-.makanan-title-icon svg { display:block; width:100%; height:100%; }
+.makanan-title-icon {
+  width: 40px;
+  height: 46px;
+  flex: 0 0 40px;
+  display: block;
+  background: transparent;
+}
 
-.makanan-titlebar h1 { margin:0 0 4px; font-size:22px; line-height:1.2; }
-.makanan-titlebar p { margin:0; color:#B8B8BC; font-size:13px; }
+.makanan-title-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 
-/* Pencarian */
-.makanan-toolbar { display:flex; justify-content:flex-end; padding:14px 0; }
-.makanan-search { width:220px; min-height:36px; display:flex; align-items:center; overflow:hidden; border:1px solid #48484C; border-radius:7px; background:#29292C; }
-.makanan-search:focus-within { border-color:#E52529; }
-.makanan-search-icon { width:34px; height:34px; display:grid; place-items:center; flex:0 0 34px; color:#DADADD; }
-.makanan-search-icon svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
-.makanan-search input { width:100%; min-width:0; padding:0 9px; border:0; outline:0; color:#FFF; background:transparent; font:13px Arial,Helvetica,sans-serif; }
-.makanan-search input::placeholder { color:#B8B8BC; }
+.makanan-titlebar h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  line-height: 1.2;
+}
 
-/* Tabel */
-.makanan-table-panel { min-height:200px; overflow:hidden; background:#29292C; border:1px solid #48484C; border-radius:7px; }
-.makanan-table-scroll { width:100%; overflow-x:auto; }
-.makanan-table { width:100%; min-width:600px; border-collapse:collapse; table-layout:fixed; text-align:center; font-size:12px; color:#E1E1E3; }
-.makanan-table th { height:42px; padding:10px 8px; background:#3A3A3F; border-right:1px solid #48484C; border-bottom:1px solid #48484C; color:#FFF; font-weight:600; }
-.makanan-table td { padding:10px 8px; border-right:1px solid #48484C; border-bottom:1px solid #38383C; vertical-align:top; line-height:1.5; overflow-wrap:anywhere; }
-.makanan-table th:last-child,.makanan-table td:last-child { border-right:0; }
-.makanan-table th:nth-child(1){width:17%}.makanan-table th:nth-child(2){width:17%}.makanan-table th:nth-child(3){width:16%}.makanan-table th:nth-child(4){width:16%}.makanan-table th:nth-child(5){width:16%}.makanan-table th:nth-child(6){width:18%}
-.makanan-actions { display:flex; justify-content:center; align-items:center; gap:8px; }
-.makanan-action-btn { width:24px; height:24px; display:inline-grid; place-items:center; padding:2px; border:0; border-radius:4px; color:#E1E1E3; background:transparent; cursor:pointer; }
-.makanan-action-btn:hover { color:#E52529; background:#3A3A3D; }
-.makanan-action-btn svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-.makanan-empty { padding:25px!important; color:#B8B8BC!important; text-align:center; }
-.makanan-footer { padding:18px 10px; background:#29292C; border-top:1px solid #38383C; color:#B8B8BC; text-align:center; font-size:12px; }
+.makanan-titlebar p {
+  margin: 0;
+  color: #B8B8BC;
+  font-size: 13px;
+}
 
-@media(max-width:760px){ .makanan-navbar{flex-wrap:wrap;gap:10px;padding:12px}.makanan-nav{order:3;width:100%;justify-content:flex-start;flex-wrap:wrap;margin-left:0;gap:5px}.makanan-profile{margin-left:auto}.makanan-main{padding:12px}.makanan-titlebar h1{font-size:19px}.makanan-search{width:min(220px,100%)} }
+/* ==============================
+   PENCARIAN
+============================== */
+.makanan-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 0;
+}
+
+.makanan-search {
+  width: 280px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid #48484C;
+  border-radius: 7px;
+  background: #29292C;
+}
+
+.makanan-search:focus-within {
+  border-color: #E52529;
+}
+
+.makanan-search-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  color: #DADADD;
+}
+
+.makanan-search-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.makanan-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 9px;
+  border: 0;
+  outline: 0;
+  color: #FFF;
+  background: transparent;
+  font: 13px Arial, Helvetica, sans-serif;
+}
+
+.makanan-search input::placeholder {
+  color: #B8B8BC;
+}
+
+/* ==============================
+   TABEL DATA MAKANAN
+============================== */
+.makanan-table-panel {
+  min-height: 200px;
+  overflow: hidden;
+  background: #29292C;
+  border: 1px solid #48484C;
+  border-radius: 7px;
+}
+
+.makanan-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.makanan-table {
+  width: 100%;
+  min-width: 1050px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+  font-size: 12px;
+  color: #E1E1E3;
+}
+
+.makanan-table th {
+  height: 46px;
+  padding: 10px 8px;
+  background: #3A3A3F;
+  border-right: 1px solid #48484C;
+  border-bottom: 1px solid #48484C;
+  color: #FFF;
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+.makanan-table td {
+  padding: 11px 9px;
+  border-right: 1px solid #48484C;
+  border-bottom: 1px solid #38383C;
+  color: #E1E1E3;
+  vertical-align: middle;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.makanan-table th:last-child,
+.makanan-table td:last-child {
+  border-right: 0;
+}
+
+/* Pembagian lebar 7 kolom */
+.makanan-table th:nth-child(1) {
+  width: 14%;
+}
+
+.makanan-table th:nth-child(2) {
+  width: 19%;
+}
+
+.makanan-table th:nth-child(3) {
+  width: 10%;
+}
+
+.makanan-table th:nth-child(4) {
+  width: 11%;
+}
+
+.makanan-table th:nth-child(5) {
+  width: 12%;
+}
+
+.makanan-table th:nth-child(6) {
+  width: 18%;
+}
+
+.makanan-table th:nth-child(7) {
+  width: 16%;
+}
+
+/* Baris tabel */
+.makanan-table tbody tr:hover {
+  background: #333338;
+}
+
+.makanan-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ==============================
+   TOMBOL AKSI
+============================== */
+.makanan-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.makanan-action-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  padding: 3px;
+  border: 0;
+  border-radius: 4px;
+  color: #E1E1E3;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+
+.makanan-action-btn:hover {
+  color: #E52529;
+  background: #3A3A3D;
+}
+
+.makanan-action-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Data kosong */
+.makanan-empty {
+  padding: 25px !important;
+  color: #B8B8BC !important;
+  text-align: center;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+.makanan-footer {
+  margin-top: auto;
+  padding: 18px 10px;
+  background: #29292C;
+  border-top: 1px solid #38383C;
+  color: #B8B8BC;
+  text-align: center;
+  font-size: 12px;
+}
+
+/* ==============================
+   RESPONSIVE TABLET
+============================== */
+@media (max-width: 760px) {
+  .users-navbar,
+  .makanan-navbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .makanan-nav {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-left: 0;
+    gap: 5px;
+  }
+
+  .makanan-nav-link,
+  .makanan-nav a {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .makanan-profile {
+    margin-left: auto;
+  }
+
+  .makanan-main {
+    padding: 12px;
+  }
+
+  .makanan-titlebar h1 {
+    font-size: 19px;
+  }
+
+  .makanan-search {
+    width: min(280px, 100%);
+  }
+
+  .makanan-table {
+    min-width: 1050px;
+  }
+}
+
+/* ==============================
+   RESPONSIVE HP
+============================== */
+@media (max-width: 450px) {
+  .users-brand,
+  .makanan-brand {
+    font-size: 16px;
+  }
+
+  .makanan-titlebar {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .makanan-title-icon {
+    width: 34px;
+    height: 40px;
+    flex-basis: 34px;
+  }
+
+  .makanan-titlebar h1 {
+    font-size: 17px;
+  }
+
+  .makanan-titlebar p {
+    font-size: 11px;
+  }
+
+  .makanan-toolbar {
+    padding: 12px 0;
+  }
+
+  .makanan-search {
+    width: 100%;
+  }
+
+  .makanan-footer {
+    padding: 15px 8px;
+    font-size: 11px;
+  }
+}
