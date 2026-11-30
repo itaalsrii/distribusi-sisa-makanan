@@ -1,0 +1,381 @@
+/* ===== Banner ===== */
+.km-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background-color: var(--km-surface);
+  padding: 28px 60px;
+  flex-wrap: wrap;
+}
+
+.km-judul {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.km-subjudul {
+  margin: 4px 0 0;
+  color: var(--km-muted);
+  font-size: 1.1rem;
+}
+
+.km-banner-aksi {
+  margin-left: auto;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ===== Tombol ===== */
+.km-btn {
+  border: 1.5px solid;
+  border-radius: 8px;
+  padding: 7px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.km-btn-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  font-size: 0.95rem;
+  color: var(--km-text);
+}
+
+.km-btn-bayar {
+  background-color: transparent;
+  border-color: var(--km-muted);
+}
+
+.km-btn-tambah {
+  background-color: var(--km-primary);
+  border-color: var(--km-primary);
+}
+
+.km-btn-edit,
+.km-btn-simpan {
+  background-color: var(--km-warning);
+  border-color: var(--km-warning);
+  color: #1a1a1a;
+}
+
+.km-btn-simpan {
+  padding: 10px 22px;
+}
+
+.km-btn-outline {
+  background-color: transparent;
+  border-color: var(--km-primary);
+  color: var(--km-primary);
+}
+
+.km-btn-hapus-qris {
+  margin-top: 10px;
+}
+
+.km-btn-batal {
+  background-color: #6b6b70;
+  color: var(--km-text);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 26px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.km-btn-konfirmasi {
+  background-color: #a82b27;
+  color: var(--km-text);
+  border: 1.5px solid var(--km-primary);
+  border-radius: 8px;
+  padding: 10px 22px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ===== Daftar kartu ===== */
+.km-section {
+  padding: 32px 60px 40px;
+}
+
+.km-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.km-card {
+  background-color: var(--km-surface);
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.km-kosong {
+  text-align: center;
+  padding: 90px 20px;
+}
+
+.km-kosong-judul {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.km-kosong-teks {
+  margin-top: 6px;
+  color: var(--km-muted);
+}
+
+.km-foto {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1.5px solid var(--km-border);
+  display: block;
+  box-sizing: border-box;
+}
+
+.km-foto-habis {
+  opacity: 0.45;
+}
+
+.km-foto-kosong {
+  background-color: var(--km-surface-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--km-muted);
+  font-size: 0.9rem;
+}
+
+.km-foto-preview {
+  width: 220px;
+  height: 150px;
+  margin-top: 12px;
+}
+
+.km-info-atas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.km-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid;
+  background-color: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.km-badge-warning {
+  color: var(--km-warning);
+  border-color: var(--km-warning);
+}
+
+.km-badge-success {
+  color: var(--km-success);
+  border-color: var(--km-success);
+}
+
+.km-badge-primary {
+  color: var(--km-primary);
+  border-color: var(--km-primary);
+}
+
+.km-stok {
+  font-size: 0.85rem;
+}
+
+.km-nama {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 6px 0 2px;
+}
+
+.km-batas {
+  font-size: 0.9rem;
+}
+
+.km-terklaim,
+.km-sub-teks {
+  font-size: 0.85rem;
+  color: var(--km-muted);
+  margin-top: 2px;
+}
+
+.km-card-aksi {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ===== Modal ===== */
+.km-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  z-index: 1000;
+}
+
+.km-modal {
+  background-color: var(--km-bg);
+  border-radius: 22px;
+  padding: 32px 36px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--km-border);
+}
+
+.km-modal-form {
+  max-width: 760px;
+}
+
+.km-modal-bayar {
+  max-width: 620px;
+}
+
+.km-modal-hapus {
+  max-width: 480px;
+  text-align: center;
+}
+
+.km-modal-judul {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.km-modal-sub {
+  margin: 4px 0 24px;
+  color: var(--km-muted);
+}
+
+.km-modal-sub-bayar {
+  line-height: 1.5;
+}
+
+.km-modal-aksi {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+/* ===== Form ===== */
+.km-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px 24px;
+}
+
+.km-penuh {
+  grid-column: 1 / -1;
+}
+
+.km-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.km-input {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: var(--km-surface);
+  color: var(--km-text);
+  border: none;
+  border-radius: 10px;
+  padding: 13px 16px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color-scheme: dark;
+}
+
+.km-hint {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--km-muted);
+}
+
+.km-error {
+  color: var(--km-primary);
+  margin: 18px 0 0;
+  font-size: 0.9rem;
+}
+
+/* ===== Pengaturan pembayaran ===== */
+.km-sub-judul {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.km-qris-header {
+  margin-top: 4px;
+}
+
+.km-qris-preview {
+  margin-top: 12px;
+}
+
+.km-qris-gambar {
+  max-width: 220px;
+  max-height: 220px;
+  object-fit: contain;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  display: block;
+}
+
+/* ===== Konfirmasi hapus ===== */
+.km-hapus-ikon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--km-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+}
+
+.km-hapus-judul {
+  margin: 0 0 10px;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.km-hapus-teks {
+  margin: 0;
+  color: var(--km-muted);
+  line-height: 1.5;
+}
+
+.km-hapus-nama {
+  color: var(--km-text);
+}
+
+.km-hapus-aksi {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+}

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { colors } from '../theme';
+import './KatalogMakanan.css';
 
 const KEY_MAKANAN = 'surplus_makanan';
 const KEY_KLAIM = 'surplus_klaim';
@@ -51,6 +52,19 @@ const formAwal = {
 };
 
 const vaAwal = { BCA: '', BNI: '', BRI: '', Mandiri: '' };
+
+// warna dari theme.js diteruskan ke CSS sebagai variabel
+const temaCss = {
+  '--km-bg': colors.bg,
+  '--km-surface': colors.surface,
+  '--km-surface-light': colors.surfaceLight,
+  '--km-text': colors.text,
+  '--km-muted': colors.muted,
+  '--km-border': colors.border,
+  '--km-primary': colors.primary,
+  '--km-warning': colors.warning,
+  '--km-success': colors.success
+};
 
 export default function KatalogMakanan({ namaMitra }) {
   const [semuaMakanan, setSemuaMakanan] = useState(() => bacaList(KEY_MAKANAN));
@@ -273,132 +287,6 @@ export default function KatalogMakanan({ namaMitra }) {
   };
 
 
-  const bannerStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '20px',
-    backgroundColor: colors.surface,
-    padding: '28px 60px',
-    flexWrap: 'wrap'
-  };
-
-  const sectionStyle = { padding: '32px 60px 40px' };
-
-  const gridStyle = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-    gap: '20px',
-    alignItems: 'start'
-  };
-
-  const cardStyle = {
-    backgroundColor: colors.surface,
-    borderRadius: '18px',
-    padding: '20px'
-  };
-
-  const fotoStyle = {
-    width: '100%',
-    height: '210px',
-    objectFit: 'cover',
-    borderRadius: '14px',
-    border: `1.5px solid ${colors.border}`,
-    display: 'block',
-    boxSizing: 'border-box'
-  };
-
-  const fotoKosongStyle = {
-    ...fotoStyle,
-    backgroundColor: colors.surfaceLight,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: colors.muted,
-    fontSize: '0.9rem'
-  };
-
-  const badgeStyle = (warna) => ({
-    display: 'inline-block',
-    fontSize: '0.75rem',
-    fontWeight: 600,
-    color: warna,
-    border: `1px solid ${warna}`,
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: '6px',
-    padding: '2px 8px'
-  });
-
-  const tombolKecil = (warna, isi) => ({
-    backgroundColor: isi ? warna : 'transparent',
-    color: isi ? '#1a1a1a' : warna,
-    border: `1.5px solid ${warna}`,
-    borderRadius: '8px',
-    padding: '7px 18px',
-    fontSize: '0.9rem',
-    fontWeight: 700,
-    cursor: 'pointer'
-  });
-
-  const overlayStyle = {
-    position: 'fixed',
-    inset: 0,
-    backgroundColor: 'rgba(0,0,0,0.75)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '20px',
-    overflowY: 'auto',
-    zIndex: 1000
-  };
-
-  const modalStyle = {
-    backgroundColor: colors.bg,
-    borderRadius: '22px',
-    padding: '32px 36px',
-    width: '100%',
-    boxSizing: 'border-box',
-    border: `1px solid ${colors.border}`
-  };
-
-  const formGrid = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-    gap: '20px 24px'
-  };
-
-  const labelStyle = {
-    display: 'block',
-    marginBottom: '8px',
-    fontSize: '0.9rem',
-    fontWeight: 600,
-    textTransform: 'uppercase'
-  };
-
-  const inputStyle = {
-    width: '100%',
-    boxSizing: 'border-box',
-    backgroundColor: colors.surface,
-    color: colors.text,
-    border: 'none',
-    borderRadius: '10px',
-    padding: '13px 16px',
-    fontSize: '0.95rem',
-    fontFamily: 'inherit',
-    colorScheme: 'dark'
-  };
-
-  const penuh = { gridColumn: '1 / -1' };
-
-  const tombolBatal = {
-    backgroundColor: '#6b6b70',
-    color: colors.text,
-    border: 'none',
-    borderRadius: '8px',
-    padding: '10px 26px',
-    fontSize: '0.95rem',
-    cursor: 'pointer'
-  };
-
   const terklaimSaatEdit = editId !== null ? hitungTerklaim(semuaKlaim, editId) : 0;
 
   const iconTombolTambah = (
@@ -417,9 +305,9 @@ export default function KatalogMakanan({ namaMitra }) {
   );
 
   return (
-    <div>
+    <div style={temaCss}>
       {/* banner atas */}
-      <div style={bannerStyle}>
+      <div className="km-banner">
         <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke={colors.primary}
           strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
@@ -427,24 +315,16 @@ export default function KatalogMakanan({ namaMitra }) {
           <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
         </svg>
         <div>
-          <h1 style={{ margin: 0, fontSize: '2rem', fontWeight: 700 }}>Katalog Makanan Saya</h1>
-          <p style={{ margin: '4px 0 0', color: colors.muted, fontSize: '1.1rem' }}>
+          <h1 className="km-judul">Katalog Makanan Saya</h1>
+          <p className="km-subjudul">
             Kelola stok, harga, foto, atau dokumen makanan yang dipublikasikan
           </p>
         </div>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        <div className="km-banner-aksi">
           <button
             type="button"
             onClick={bukaBayar}
-            style={{
-              ...tombolKecil(colors.muted, false),
-              color: colors.text,
-              padding: '12px 22px',
-              fontSize: '0.95rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
+            className="km-btn km-btn-header km-btn-bayar"
           >
             {iconTombolBayar}
             Pengaturan Pembayaran
@@ -452,15 +332,7 @@ export default function KatalogMakanan({ namaMitra }) {
           <button
             type="button"
             onClick={bukaTambah}
-            style={{
-              ...tombolKecil(colors.primary, true),
-              color: colors.text,
-              padding: '12px 22px',
-              fontSize: '0.95rem',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
+            className="km-btn km-btn-header km-btn-tambah"
           >
             {iconTombolTambah}
             Tambah Makanan
@@ -469,72 +341,63 @@ export default function KatalogMakanan({ namaMitra }) {
       </div>
 
       {/* daftar kartu makanan */}
-      <div style={sectionStyle}>
+      <div className="km-section">
         {makananMitra.length === 0 ? (
-          <div style={{ ...cardStyle, textAlign: 'center', padding: '90px 20px' }}>
-            <div style={{ fontSize: '1.1rem', fontWeight: 600 }}>Belum ada makanan</div>
-            <div style={{ marginTop: '6px', color: colors.muted }}>
+          <div className="km-card km-kosong">
+            <div className="km-kosong-judul">Belum ada makanan</div>
+            <div className="km-kosong-teks">
               Klik "Tambah Makanan" untuk mulai membagikan makanan dari {namaMitra}.
             </div>
           </div>
         ) : (
-          <div style={gridStyle}>
+          <div className="km-grid">
             {makananMitra.map((m) => {
               const terklaim = hitungTerklaim(semuaKlaim, m.id);
               const sisa = Math.max(0, Number(m.porsi || 0) - terklaim);
               const habis = sisa === 0;
 
               return (
-                <div key={m.id} style={cardStyle}>
+                <div key={m.id} className="km-card">
                   {m.gambar ? (
                     <img
                       src={m.gambar}
                       alt={m.makanan}
-                      style={{ ...fotoStyle, opacity: habis ? 0.45 : 1 }}
+                      className={habis ? 'km-foto km-foto-habis' : 'km-foto'}
                     />
                   ) : (
-                    <div style={fotoKosongStyle}>Belum ada foto</div>
+                    <div className="km-foto km-foto-kosong">Belum ada foto</div>
                   )}
 
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginTop: '12px'
-                    }}
-                  >
+                  <div className="km-info-atas">
                     {m.harga > 0 ? (
-                      <span style={badgeStyle(colors.warning)}>
+                      <span className="km-badge km-badge-warning">
                         Rp {m.harga.toLocaleString('id-ID')}
                       </span>
                     ) : (
-                      <span style={badgeStyle(colors.success)}>Gratis</span>
+                      <span className="km-badge km-badge-success">Gratis</span>
                     )}
                     {habis ? (
-                      <span style={badgeStyle(colors.primary)}>Habis</span>
+                      <span className="km-badge km-badge-primary">Habis</span>
                     ) : (
-                      <span style={{ fontSize: '0.85rem' }}>Stok: {sisa} Porsi</span>
+                      <span className="km-stok">Stok: {sisa} Porsi</span>
                     )}
                   </div>
 
-                  <div style={{ fontSize: '1.3rem', fontWeight: 700, margin: '6px 0 2px' }}>
+                  <div className="km-nama">
                     {m.makanan}
                   </div>
-                  <div style={{ fontSize: '0.9rem' }}>Batas Pengambilan: {m.batas}</div>
-                  <div style={{ fontSize: '0.85rem', color: colors.muted, marginTop: '2px' }}>
+                  <div className="km-batas">Batas Pengambilan: {m.batas}</div>
+                  <div className="km-terklaim">
                     {terklaim} dari {m.porsi} porsi sudah diklaim
                   </div>
 
-                  <div
-                    style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '14px' }}
-                  >
-                    <button type="button" style={tombolKecil(colors.warning, true)} onClick={() => bukaEdit(m)}>
+                  <div className="km-card-aksi">
+                    <button type="button" className="km-btn km-btn-edit" onClick={() => bukaEdit(m)}>
                       Edit
                     </button>
                     <button
                       type="button"
-                      style={tombolKecil(colors.primary, false)}
+                      className="km-btn km-btn-outline"
                       onClick={() => {
                         setItemHapus(m);
                         setModal('hapus');
@@ -552,22 +415,22 @@ export default function KatalogMakanan({ namaMitra }) {
 
       {/* popup tambah / edit */}
       {modal === 'form' && (
-        <div style={overlayStyle}>
-          <form style={{ ...modalStyle, maxWidth: '760px' }} onSubmit={simpan}>
-            <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>
+        <div className="km-overlay">
+          <form className="km-modal km-modal-form" onSubmit={simpan}>
+            <h2 className="km-modal-judul">
               {editId !== null ? 'Edit Katalog Makanan' : 'Tambah Katalog Makanan'}
             </h2>
-            <p style={{ margin: '4px 0 24px', color: colors.muted }}>
+            <p className="km-modal-sub">
               {editId !== null
                 ? 'Isi detail makanan yang ingin Anda edit'
                 : 'Isi detail makanan yang ingin Anda bagikan'}
             </p>
 
-            <div style={formGrid}>
-              <div style={penuh}>
-                <label style={labelStyle}>Nama Makanan/Paket</label>
+            <div className="km-form-grid">
+              <div className="km-penuh">
+                <label className="km-label">Nama Makanan/Paket</label>
                 <input
-                  style={inputStyle}
+                  className="km-input"
                   name="makanan"
                   value={form.makanan}
                   onChange={ubahField}
@@ -576,8 +439,8 @@ export default function KatalogMakanan({ namaMitra }) {
               </div>
 
               <div>
-                <label style={labelStyle}>Kategori</label>
-                <select style={inputStyle} name="kategori" value={form.kategori} onChange={ubahField}>
+                <label className="km-label">Kategori</label>
+                <select className="km-input" name="kategori" value={form.kategori} onChange={ubahField}>
                   {OPSI_KATEGORI.map((k) => (
                     <option key={k} value={k}>{k}</option>
                   ))}
@@ -585,8 +448,8 @@ export default function KatalogMakanan({ namaMitra }) {
               </div>
 
               <div>
-                <label style={labelStyle}>Jenis Penawaran</label>
-                <select style={inputStyle} name="jenis" value={form.jenis} onChange={ubahField}>
+                <label className="km-label">Jenis Penawaran</label>
+                <select className="km-input" name="jenis" value={form.jenis} onChange={ubahField}>
                   {OPSI_JENIS.map((j) => (
                     <option key={j} value={j}>{j}</option>
                   ))}
@@ -594,9 +457,9 @@ export default function KatalogMakanan({ namaMitra }) {
               </div>
 
               <div>
-                <label style={labelStyle}>Total Porsi</label>
+                <label className="km-label">Total Porsi</label>
                 <input
-                  style={inputStyle}
+                  className="km-input"
                   type="number"
                   min="1"
                   name="porsi"
@@ -605,22 +468,22 @@ export default function KatalogMakanan({ namaMitra }) {
                   placeholder="Contoh: 5"
                 />
                 {editId !== null && (
-                  <div style={{ marginTop: '6px', fontSize: '0.82rem', color: colors.muted }}>
+                  <div className="km-hint">
                     Sudah diklaim penerima: {terklaimSaatEdit} porsi
                   </div>
                 )}
               </div>
 
               <div>
-                <label style={labelStyle}>Batas Jam Ambil</label>
-                <input style={inputStyle} type="time" name="jam" value={form.jam} onChange={ubahField} />
+                <label className="km-label">Batas Jam Ambil</label>
+                <input className="km-input" type="time" name="jam" value={form.jam} onChange={ubahField} />
               </div>
 
               {berbayar && (
-                <div style={penuh}>
-                  <label style={labelStyle}>Harga per porsi (Rp)</label>
+                <div className="km-penuh">
+                  <label className="km-label">Harga per porsi (Rp)</label>
                   <input
-                    style={inputStyle}
+                    className="km-input"
                     type="number"
                     min="1"
                     name="harga"
@@ -632,9 +495,9 @@ export default function KatalogMakanan({ namaMitra }) {
               )}
 
               <div>
-                <label style={labelStyle}>Lokasi Pengambilan</label>
+                <label className="km-label">Lokasi Pengambilan</label>
                 <input
-                  style={inputStyle}
+                  className="km-input"
                   name="alamat"
                   value={form.alamat}
                   onChange={ubahField}
@@ -643,9 +506,9 @@ export default function KatalogMakanan({ namaMitra }) {
               </div>
 
               <div>
-                <label style={labelStyle}>Deskripsi Singkat</label>
+                <label className="km-label">Deskripsi Singkat</label>
                 <input
-                  style={inputStyle}
+                  className="km-input"
                   name="deskripsi"
                   value={form.deskripsi}
                   onChange={ubahField}
@@ -653,28 +516,28 @@ export default function KatalogMakanan({ namaMitra }) {
                 />
               </div>
 
-              <div style={penuh}>
-                <label style={labelStyle}>Upload File Foto (maks 2MB)</label>
-                <input key={inputKey} style={inputStyle} type="file" accept="image/*" onChange={pilihFoto} />
+              <div className="km-penuh">
+                <label className="km-label">Upload File Foto (maks 2MB)</label>
+                <input key={inputKey} className="km-input" type="file" accept="image/*" onChange={pilihFoto} />
                 {gambar && (
                   <img
                     src={gambar}
                     alt="Preview"
-                    style={{ ...fotoStyle, height: '150px', width: '220px', marginTop: '12px' }}
+                    className="km-foto km-foto-preview"
                   />
                 )}
               </div>
             </div>
 
             {error && (
-              <p style={{ color: colors.primary, margin: '18px 0 0', fontSize: '0.9rem' }}>{error}</p>
+              <p className="km-error">{error}</p>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '28px' }}>
-              <button type="button" onClick={tutupModal} style={tombolBatal}>
+            <div className="km-modal-aksi">
+              <button type="button" onClick={tutupModal} className="km-btn-batal">
                 Batal
               </button>
-              <button type="submit" style={{ ...tombolKecil(colors.warning, true), padding: '10px 22px' }}>
+              <button type="submit" className="km-btn km-btn-simpan">
                 {editId !== null ? 'Simpan Perubahan' : 'Tambah Makanan'}
               </button>
             </div>
@@ -684,27 +547,27 @@ export default function KatalogMakanan({ namaMitra }) {
 
       {/* popup pengaturan pembayaran */}
       {modal === 'bayar' && (
-        <div style={overlayStyle}>
-          <form style={{ ...modalStyle, maxWidth: '620px' }} onSubmit={simpanBayar}>
-            <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700 }}>Pengaturan Pembayaran</h2>
-            <p style={{ margin: '4px 0 24px', color: colors.muted, lineHeight: 1.5 }}>
+        <div className="km-overlay">
+          <form className="km-modal km-modal-bayar" onSubmit={simpanBayar}>
+            <h2 className="km-modal-judul">Pengaturan Pembayaran</h2>
+            <p className="km-modal-sub km-modal-sub-bayar">
               Dipakai penerima saat membayar makanan berbayar dari {namaMitra}. Cukup diisi sekali,
               berlaku untuk semua makanan Anda.
             </p>
 
-            <div style={formGrid}>
-              <div style={penuh}>
-                <div style={{ fontSize: '1.05rem', fontWeight: 700 }}>Nomor Virtual Account</div>
-                <div style={{ fontSize: '0.85rem', color: colors.muted, marginTop: '2px' }}>
+            <div className="km-form-grid">
+              <div className="km-penuh">
+                <div className="km-sub-judul">Nomor Virtual Account</div>
+                <div className="km-sub-teks">
                   Kosongkan bank yang tidak Anda punya. Hanya angka.
                 </div>
               </div>
 
               {BANKS.map((bank) => (
                 <div key={bank}>
-                  <label style={labelStyle}>{bank}</label>
+                  <label className="km-label">{bank}</label>
                   <input
-                    style={inputStyle}
+                    className="km-input"
                     inputMode="numeric"
                     value={vaForm[bank]}
                     onChange={(e) => ubahVA(bank, e.target.value)}
@@ -713,35 +576,27 @@ export default function KatalogMakanan({ namaMitra }) {
                 </div>
               ))}
 
-              <div style={{ ...penuh, marginTop: '4px' }}>
-                <div style={{ fontSize: '1.05rem', fontWeight: 700 }}>Gambar QRIS</div>
-                <div style={{ fontSize: '0.85rem', color: colors.muted, marginTop: '2px' }}>
+              <div className="km-penuh km-qris-header">
+                <div className="km-sub-judul">Gambar QRIS</div>
+                <div className="km-sub-teks">
                   Upload gambar QRIS merchant Anda (maks 2MB).
                 </div>
               </div>
 
-              <div style={penuh}>
+              <div className="km-penuh">
                 <input
                   key={qrisInputKey}
-                  style={inputStyle}
+                  className="km-input"
                   type="file"
                   accept="image/*"
                   onChange={pilihQris}
                 />
                 {qris && (
-                  <div style={{ marginTop: '12px' }}>
+                  <div className="km-qris-preview">
                     <img
                       src={qris}
                       alt="Preview QRIS"
-                      style={{
-                        maxWidth: '220px',
-                        maxHeight: '220px',
-                        objectFit: 'contain',
-                        backgroundColor: '#fff',
-                        borderRadius: '12px',
-                        padding: '8px',
-                        display: 'block'
-                      }}
+                      className="km-qris-gambar"
                     />
                     <button
                       type="button"
@@ -749,7 +604,7 @@ export default function KatalogMakanan({ namaMitra }) {
                         setQris(null);
                         setQrisInputKey((k) => k + 1);
                       }}
-                      style={{ ...tombolKecil(colors.primary, false), marginTop: '10px' }}
+                      className="km-btn km-btn-outline km-btn-hapus-qris"
                     >
                       Hapus QRIS
                     </button>
@@ -759,14 +614,14 @@ export default function KatalogMakanan({ namaMitra }) {
             </div>
 
             {errorBayar && (
-              <p style={{ color: colors.primary, margin: '18px 0 0', fontSize: '0.9rem' }}>{errorBayar}</p>
+              <p className="km-error">{errorBayar}</p>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '28px' }}>
-              <button type="button" onClick={tutupModal} style={tombolBatal}>
+            <div className="km-modal-aksi">
+              <button type="button" onClick={tutupModal} className="km-btn-batal">
                 Batal
               </button>
-              <button type="submit" style={{ ...tombolKecil(colors.warning, true), padding: '10px 22px' }}>
+              <button type="submit" className="km-btn km-btn-simpan">
                 Simpan Pengaturan
               </button>
             </div>
@@ -776,20 +631,9 @@ export default function KatalogMakanan({ namaMitra }) {
 
       {/* popup konfirmasi hapus */}
       {modal === 'hapus' && itemHapus && (
-        <div style={overlayStyle}>
-          <div style={{ ...modalStyle, maxWidth: '480px', textAlign: 'center' }}>
-            <div
-              style={{
-                width: '48px',
-                height: '48px',
-                borderRadius: '50%',
-                border: `2px solid ${colors.primary}`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                margin: '0 auto 10px'
-              }}
-            >
+        <div className="km-overlay">
+          <div className="km-modal km-modal-hapus">
+            <div className="km-hapus-ikon">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke={colors.primary}
                 strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 6h18" />
@@ -798,29 +642,20 @@ export default function KatalogMakanan({ namaMitra }) {
                 <path d="M10 11v6M14 11v6" />
               </svg>
             </div>
-            <h2 style={{ margin: '0 0 10px', fontSize: '1.3rem', fontWeight: 700 }}>Hapus Makanan Ini?</h2>
-            <p style={{ margin: 0, color: colors.muted, lineHeight: 1.5 }}>
+            <h2 className="km-hapus-judul">Hapus Makanan Ini?</h2>
+            <p className="km-hapus-teks">
               Apakah Anda yakin ingin menghapus "
-              <span style={{ color: colors.text }}>{itemHapus.makanan}</span>"? Item akan dihapus dari
+              <span className="km-hapus-nama">{itemHapus.makanan}</span>"? Item akan dihapus dari
               katalog makanan.
             </p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', marginTop: '26px' }}>
-              <button type="button" onClick={tutupModal} style={tombolBatal}>
+            <div className="km-hapus-aksi">
+              <button type="button" onClick={tutupModal} className="km-btn-batal">
                 Batal
               </button>
               <button
                 type="button"
                 onClick={konfirmasiHapus}
-                style={{
-                  backgroundColor: '#a82b27',
-                  color: colors.text,
-                  border: `1.5px solid ${colors.primary}`,
-                  borderRadius: '8px',
-                  padding: '10px 22px',
-                  fontSize: '0.95rem',
-                  fontWeight: 700,
-                  cursor: 'pointer'
-                }}
+                className="km-btn-konfirmasi"
               >
                 Ya, Hapus
               </button>

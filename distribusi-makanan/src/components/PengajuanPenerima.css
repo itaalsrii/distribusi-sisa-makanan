@@ -1,0 +1,235 @@
+/* ===== Banner ===== */
+.pp-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background-color: var(--pp-surface);
+  padding: 28px 60px;
+}
+
+.pp-judul {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.pp-subjudul {
+  margin: 4px 0 0;
+  color: var(--pp-muted);
+  font-size: 1.1rem;
+}
+
+/* ===== Tabel ===== */
+.pp-section {
+  padding: 32px 60px 40px;
+}
+
+.pp-table-card {
+  background-color: var(--pp-surface);
+  border-radius: 18px;
+  padding: 12px 24px 28px;
+  min-height: 380px;
+  overflow-x: auto;
+}
+
+.pp-table {
+  width: 100%;
+  min-width: 1280px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.pp-col-tanggal { width: 9%; }
+.pp-col-makanan { width: 13%; }
+.pp-col-penerima { width: 13%; }
+.pp-col-alamat { width: 15%; }
+.pp-col-ambil { width: 9%; }
+.pp-col-bayar { width: 19%; }
+.pp-col-harga { width: 8%; }
+.pp-col-status { width: 14%; }
+
+.pp-th {
+  text-align: left;
+  padding: 24px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--pp-bg);
+}
+
+.pp-td {
+  padding: 22px 12px;
+  font-size: 0.95rem;
+  vertical-align: top;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--pp-border);
+  word-break: break-word;
+}
+
+.pp-td.pp-kosong {
+  border-bottom: none;
+  text-align: center;
+  color: var(--pp-muted);
+  padding: 90px 14px;
+}
+
+.pp-kosong-judul {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--pp-text);
+}
+
+.pp-kosong-teks {
+  margin-top: 6px;
+}
+
+.pp-muted {
+  color: var(--pp-muted);
+  font-size: 0.88rem;
+}
+
+/* ===== Label status ===== */
+.pp-pill {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 2px 8px;
+  margin-top: 6px;
+}
+
+.pp-pill-status {
+  margin-top: 0;
+}
+
+/* ===== Dropdown status ===== */
+.pp-select {
+  width: 100%;
+  max-width: 210px;
+  background-color: var(--pp-surface-light);
+  color: var(--pp-text);
+  border: 1.5px solid var(--pp-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+/* ===== Warna status ===== */
+.pp-pill.pp-warna-warning { color: var(--pp-warning); border-color: var(--pp-warning); }
+.pp-pill.pp-warna-success { color: var(--pp-success); border-color: var(--pp-success); }
+.pp-pill.pp-warna-primary { color: var(--pp-primary); border-color: var(--pp-primary); }
+.pp-pill.pp-warna-muted { color: var(--pp-muted); border-color: var(--pp-muted); }
+
+.pp-select.pp-warna-warning { border-color: var(--pp-warning); }
+.pp-select.pp-warna-info { border-color: #60a5fa; }
+.pp-select.pp-warna-success { border-color: var(--pp-success); }
+.pp-select.pp-warna-primary { border-color: var(--pp-primary); }
+
+/* ===== Tombol ===== */
+.pp-aksi-bayar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pp-btn {
+  background-color: transparent;
+  border: 1.5px solid;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pp-btn-bukti {
+  color: #60a5fa;
+  border-color: #60a5fa;
+}
+
+.pp-btn-verifikasi {
+  background-color: var(--pp-success);
+  border-color: var(--pp-success);
+  color: #fff;
+}
+
+.pp-btn-tolak {
+  color: var(--pp-primary);
+  border-color: var(--pp-primary);
+}
+
+.pp-btn-tutup {
+  background-color: #6b6b70;
+  color: var(--pp-text);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 26px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+/* ===== Popup bukti pembayaran ===== */
+.pp-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.pp-modal {
+  background-color: var(--pp-bg);
+  border: 1px solid var(--pp-border);
+  border-radius: 20px;
+  padding: 28px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.pp-modal-judul {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.pp-modal-sub {
+  margin: 4px 0 18px;
+  color: var(--pp-muted);
+}
+
+.pp-bukti-pdf {
+  width: 100%;
+  height: 60vh;
+  border: none;
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.pp-bukti-gambar {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background-color: var(--pp-surface);
+}
+
+.pp-muted.pp-nama-file {
+  margin: 10px 0 0;
+}
+
+.pp-modal-aksi {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}

@@ -1,0 +1,130 @@
+/* ===== Banner ===== */
+.lk-banner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background-color: var(--lk-surface);
+  padding: 28px 60px;
+}
+
+.lk-judul {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.lk-subjudul {
+  margin: 4px 0 0;
+  color: var(--lk-muted);
+  font-size: 1.1rem;
+}
+
+.lk-banner-aksi {
+  margin-left: auto;
+  display: flex;
+  gap: 16px;
+}
+
+/* ===== Tombol unduh ===== */
+.lk-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--lk-text);
+  border: 1.5px solid;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lk-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.lk-btn-excel {
+  background-color: rgba(34, 197, 94, 0.22);
+  border-color: #2f7d4f;
+}
+
+.lk-btn-pdf {
+  background-color: #a82b27;
+  border-color: var(--lk-primary);
+}
+
+/* ===== Tabel ===== */
+.lk-section {
+  padding: 56px 60px 56px;
+}
+
+.lk-table-card {
+  background-color: var(--lk-surface);
+  border-radius: 18px;
+  padding: 12px 24px 28px;
+  min-height: 380px;
+  overflow-x: auto;
+}
+
+.lk-table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.lk-col-nama { width: 17%; }
+.lk-col-waktu { width: 17%; }
+.lk-col-makanan { width: 20%; }
+.lk-col-jumlah { width: 9%; }
+.lk-col-nominal { width: 15%; }
+.lk-col-alamat { width: 22%; }
+
+.lk-th {
+  text-align: left;
+  padding: 24px 14px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border-bottom: 2px solid var(--lk-bg);
+}
+
+.lk-td {
+  text-align: left;
+  padding: 22px 14px;
+  font-size: 1rem;
+  vertical-align: middle;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.lk-th.lk-tengah,
+.lk-td.lk-tengah {
+  text-align: center;
+}
+
+.lk-td.lk-kosong {
+  text-align: center;
+  color: var(--lk-muted);
+  padding: 90px 14px;
+}
+
+.lk-kosong-judul {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--lk-text);
+}
+
+.lk-kosong-teks {
+  margin-top: 6px;
+}
+
+/* ===== iframe tersembunyi untuk cetak PDF ===== */
+.lk-iframe-cetak {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+}

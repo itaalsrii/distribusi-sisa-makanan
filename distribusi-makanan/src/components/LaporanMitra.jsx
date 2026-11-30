@@ -1,7 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { colors } from '../theme';
+import './LaporanMitra.css';
 
 const KEY_KLAIM = 'surplus_klaim';
+
+// warna dari theme.js diteruskan ke CSS sebagai variabel
+const temaCss = {
+  '--lk-bg': colors.bg,
+  '--lk-surface': colors.surface,
+  '--lk-text': colors.text,
+  '--lk-muted': colors.muted,
+  '--lk-primary': colors.primary
+};
 
 function bacaKlaim() {
   try {
@@ -172,7 +182,7 @@ export default function LaporanMitra({ namaMitra }) {
       </html>`;
 
     const iframe = document.createElement('iframe');
-    iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    iframe.className = 'lk-iframe-cetak';
     document.body.appendChild(iframe);
     const doc = iframe.contentWindow.document;
     doc.open();
@@ -186,76 +196,19 @@ export default function LaporanMitra({ namaMitra }) {
     }, 300);
   };
 
-  const bannerStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '20px',
-    backgroundColor: colors.surface,
-    padding: '28px 60px'
-  };
-
-  const sectionStyle = { padding: '56px 60px 56px' };
-
-  const tableCard = {
-    backgroundColor: colors.surface,
-    borderRadius: '18px',
-    padding: '12px 24px 28px',
-    minHeight: '380px',
-    overflowX: 'auto'
-  };
-
-  const tableStyle = {
-    width: '100%',
-    minWidth: '980px',
-    borderCollapse: 'collapse',
-    tableLayout: 'fixed'
-  };
-
-  const thStyle = (rata) => ({
-    textAlign: rata,
-    padding: '24px 14px',
-    fontSize: '1.05rem',
-    fontWeight: 700,
-    borderBottom: `2px solid ${colors.bg}`
-  });
-
-  const tdStyle = (rata) => ({
-    textAlign: rata,
-    padding: '22px 14px',
-    fontSize: '1rem',
-    verticalAlign: 'middle',
-    lineHeight: 1.5,
-    wordBreak: 'break-word'
-  });
-
-  const tombolUnduh = (bg, border) => ({
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    backgroundColor: bg,
-    color: colors.text,
-    border: `1.5px solid ${border}`,
-    borderRadius: '10px',
-    padding: '11px 20px',
-    fontSize: '1rem',
-    fontWeight: 700,
-    cursor: baris.length === 0 ? 'not-allowed' : 'pointer',
-    opacity: baris.length === 0 ? 0.5 : 1
-  });
-
   const kolom = [
-    { judul: 'Nama Penerima', lebar: '17%', rata: 'left' },
-    { judul: 'Tanggal/Waktu', lebar: '17%', rata: 'left' },
-    { judul: 'Nama Makanan', lebar: '20%', rata: 'left' },
-    { judul: 'Jumlah', lebar: '9%', rata: 'center' },
-    { judul: 'Nominal', lebar: '15%', rata: 'center' },
-    { judul: 'Alamat', lebar: '22%', rata: 'left' }
+    { judul: 'Nama Penerima', kelas: 'lk-col-nama' },
+    { judul: 'Tanggal/Waktu', kelas: 'lk-col-waktu' },
+    { judul: 'Nama Makanan', kelas: 'lk-col-makanan' },
+    { judul: 'Jumlah', kelas: 'lk-col-jumlah', tengah: true },
+    { judul: 'Nominal', kelas: 'lk-col-nominal', tengah: true },
+    { judul: 'Alamat', kelas: 'lk-col-alamat' }
   ];
 
   return (
-    <div>
+    <div style={temaCss}>
       {/* banner atas */}
-      <div style={bannerStyle}>
+      <div className="lk-banner">
         <svg viewBox="0 0 48 48" width="60" height="60" fill="none" aria-hidden="true">
           <path
             d="M10 4h19l11 11v29a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"
@@ -271,18 +224,18 @@ export default function LaporanMitra({ namaMitra }) {
           />
         </svg>
         <div>
-          <h1 style={{ margin: 0, fontSize: '2rem', fontWeight: 700 }}>Laporan &amp; Ekspor Rekapitulasi</h1>
-          <p style={{ margin: '4px 0 0', color: colors.muted, fontSize: '1.1rem' }}>
+          <h1 className="lk-judul">Laporan &amp; Ekspor Rekapitulasi</h1>
+          <p className="lk-subjudul">
             Lihat dan unduh rekapitulasi penyaluran makanan
           </p>
         </div>
 
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '16px' }}>
+        <div className="lk-banner-aksi">
           <button
             type="button"
             onClick={unduhExcel}
             disabled={baris.length === 0}
-            style={tombolUnduh('rgba(34,197,94,0.22)', '#2f7d4f')}
+            className="lk-btn lk-btn-excel"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
               strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -297,7 +250,7 @@ export default function LaporanMitra({ namaMitra }) {
             type="button"
             onClick={unduhPdf}
             disabled={baris.length === 0}
-            style={tombolUnduh('#a82b27', colors.primary)}
+            className="lk-btn lk-btn-pdf"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
               strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -311,18 +264,18 @@ export default function LaporanMitra({ namaMitra }) {
       </div>
 
       {/* tabel rekapitulasi */}
-      <div style={sectionStyle}>
-        <div style={tableCard}>
-          <table style={tableStyle}>
+      <div className="lk-section">
+        <div className="lk-table-card">
+          <table className="lk-table">
             <colgroup>
               {kolom.map((c) => (
-                <col key={c.judul} style={{ width: c.lebar }} />
+                <col key={c.judul} className={c.kelas} />
               ))}
             </colgroup>
             <thead>
               <tr>
                 {kolom.map((c) => (
-                  <th key={c.judul} style={thStyle(c.rata)}>
+                  <th key={c.judul} className={c.tengah ? 'lk-th lk-tengah' : 'lk-th'}>
                     {c.judul}
                   </th>
                 ))}
@@ -333,12 +286,12 @@ export default function LaporanMitra({ namaMitra }) {
                 <tr>
                   <td
                     colSpan={6}
-                    style={{ ...tdStyle('center'), color: colors.muted, padding: '90px 14px' }}
+                    className="lk-td lk-kosong"
                   >
-                    <div style={{ fontSize: '1.1rem', fontWeight: 600, color: colors.text }}>
+                    <div className="lk-kosong-judul">
                       Belum ada penyaluran yang selesai
                     </div>
-                    <div style={{ marginTop: '6px' }}>
+                    <div className="lk-kosong-teks">
                       Pengajuan berstatus Selesai untuk {namaMitra} akan muncul di sini.
                     </div>
                   </td>
@@ -347,12 +300,12 @@ export default function LaporanMitra({ namaMitra }) {
 
               {baris.map((k) => (
                 <tr key={k.id}>
-                  <td style={tdStyle('left')}>{k.nama}</td>
-                  <td style={tdStyle('left')}>{formatWaktu(k)}</td>
-                  <td style={tdStyle('left')}>{k.makanan}</td>
-                  <td style={tdStyle('center')}>{k.jumlah}</td>
-                  <td style={tdStyle('center')}>{formatNominal(k)}</td>
-                  <td style={tdStyle('left')}>{alamatKlaim(k)}</td>
+                  <td className="lk-td">{k.nama}</td>
+                  <td className="lk-td">{formatWaktu(k)}</td>
+                  <td className="lk-td">{k.makanan}</td>
+                  <td className="lk-td lk-tengah">{k.jumlah}</td>
+                  <td className="lk-td lk-tengah">{formatNominal(k)}</td>
+                  <td className="lk-td">{alamatKlaim(k)}</td>
                 </tr>
               ))}
             </tbody>
