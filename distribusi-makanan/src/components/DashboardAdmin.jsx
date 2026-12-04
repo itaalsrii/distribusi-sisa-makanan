@@ -58,7 +58,7 @@ function LogoSurplus() {
 function LogoBanner() {
   return (
     <svg viewBox="0 0 100 100" fill="none" aria-label="Logo Surplus">
-      <circle cx="50" cy="50" r="49" fill="#e52529" />
+      <circle cx="50" cy="50" r="49" fill="#ffff" />
       <path
         d="M18 32 C27 42 35 22 49 28 C39 37 46 46 58 52 C73 60 67 77 49 84 C57 69 42 63 32 57 C23 52 27 43 18 32Z"
         fill="#29292c"

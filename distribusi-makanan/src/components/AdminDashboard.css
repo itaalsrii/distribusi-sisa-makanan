@@ -1,15 +1,19 @@
+
 /* Dashboard Admin - tema Surplus */
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 .admin-dashboard {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #16171B;
+  background: #080809;
   color: #D9D9D9;
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Navbar */
 .admin-navbar {
   min-height: 64px;
   padding: 10px 20px;
@@ -17,8 +21,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: #29292C;
-  border-bottom: 1px solid #48484C;
+  background: #101012;
+  border-bottom: 1px solid #3B1719;
 }
 
 .admin-brand {
@@ -40,10 +44,13 @@
   overflow: hidden;
 }
 
-.admin-brand-icon svg { width: 35px; height: 35px; }
+.admin-brand-icon svg {
+  width: 35px;
+  height: 35px;
+}
 
 .admin-brand > span {
-  color: #DC2626;
+  color: #FFFFFF;
   font-size: 18px;
   font-weight: 700;
 }
@@ -67,11 +74,13 @@
   cursor: pointer;
 }
 
-.admin-nav-link:hover { background: #3A3A3D; }
+.admin-nav-link:hover {
+  background: #29292C;
+}
 
 .admin-nav-link.active {
   background: #DC2626;
-  color: #FFF;
+  color: #FFFFFF;
 }
 
 .admin-profile {
@@ -83,7 +92,7 @@
   padding: 0 2px;
   border: 0;
   background: transparent;
-  color: #F5F5F5;
+  color: #FFFFFF;
   font-family: inherit;
   font-size: 11px;
 }
@@ -94,6 +103,7 @@
   color: #DADADD;
 }
 
+/* Konten utama */
 .admin-main {
   width: 100%;
   max-width: 1440px;
@@ -102,12 +112,20 @@
   flex: 1;
 }
 
+/* Banner selamat datang */
 .admin-welcome {
   padding: 16px;
   margin-bottom: 20px;
-  background: #29292C;
-  border: 1px solid #38383C;
+  background: linear-gradient(
+    110deg,
+    #DC2626 0%,
+    #991B1B 35%,
+    #3F0D10 72%,
+    #101012 100%
+  );
+  border: 1px solid #64191D;
   border-radius: 8px;
+  box-shadow: 0 5px 22px rgba(220, 38, 38, 0.13);
 }
 
 .admin-welcome-heading {
@@ -122,7 +140,9 @@
   height: 62px;
   flex-shrink: 0;
   overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
+  background: #FFFFFF;
 }
 
 .admin-banner-logo svg {
@@ -136,16 +156,17 @@
   font-size: 28px;
   line-height: 1.2;
   font-weight: 700;
+  color: #FFFFFF;
 }
 
 .admin-welcome-heading p {
   margin: 5px 0 0;
-  color: #B8B8BC;
+  color: #F5DADA;
   font-size: 14px;
   line-height: 1.5;
 }
 
-/* ---------- Kartu statistik ---------- */
+/* Kartu statistik */
 .admin-stats {
   display: flex;
   justify-content: space-between;
@@ -160,12 +181,12 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid #48484C;
+  border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: 8px;
-  background: #353539;
+  background: rgba(12, 12, 14, 0.72);
 }
 
-/* Ikon SVG di dalam kotak berwarna */
+/* Ikon statistik */
 .stat-icon {
   width: 48px;
   height: 48px;
@@ -173,7 +194,7 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  color: #FFF;
+  color: #FFFFFF;
   font-size: 0;
 }
 
@@ -187,24 +208,39 @@
   stroke-linejoin: round;
 }
 
-.food-stat-icon { background: #DC2626; }
-.partner-stat-icon { background: #DC2626; }
-.receiver-stat-icon { background: #DC2626; }
+/* Warna masing-masing ikon */
+.food-stat-icon {
+  background: #45251A;
+  border: 1px solid #87501F;
+  color: #F5A623;
+}
+
+.partner-stat-icon {
+  background: #35343A;
+  border: 1px solid #66636A;
+  color: #D1D1D5;
+}
+
+.receiver-stat-icon {
+  background: #143624;
+  border: 1px solid #28623E;
+  color: #4ADE80;
+}
 
 .admin-stat-card p {
   margin: 0 0 5px;
-  color: #C7C7CA;
+  color: #BDBDC1;
   font-size: 12px;
 }
 
 .admin-stat-card h2 {
   margin: 0;
-  color: #FFF;
+  color: #FFFFFF;
   font-size: 20px;
   font-weight: 700;
 }
 
-/* ---------- Panel ---------- */
+/* Panel dashboard */
 .admin-dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -214,8 +250,8 @@
 .admin-panel {
   min-width: 0;
   padding: 14px;
-  background: #29292C;
-  border: 1px solid #38383C;
+  background: #19191C;
+  border: 1px solid #303034;
   border-radius: 8px;
 }
 
@@ -224,20 +260,23 @@
   padding: 0;
   font-size: 16px;
   font-weight: 700;
+  color: #FFFFFF;
 }
 
-/* ---------- Grafik distribusi ---------- */
+/* Grafik distribusi */
 .chart-panel {
   min-height: 200px;
   display: flex;
   flex-direction: column;
 }
 
-.chart-panel h2 { margin-bottom: 0; }
+.chart-panel h2 {
+  margin-bottom: 0;
+}
 
 .chart-subtitle {
   margin: 4px 0 0;
-  color: #B8B8BC;
+  color: #929297;
   font-size: 12px;
 }
 
@@ -258,7 +297,7 @@
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-end;
-  color: #B8B8BC;
+  color: #A1A1A8;
   font-size: 11px;
   line-height: 0;
 }
@@ -267,7 +306,7 @@
   position: relative;
   grid-column: 2;
   grid-row: 1;
-  border-left: 1px solid #48484C;
+  border-left: 1px solid #38383D;
   border-bottom: 1px solid #48484C;
 }
 
@@ -307,18 +346,26 @@
   width: 100%;
   max-width: 34px;
   border-radius: 5px 5px 0 0;
-  background: linear-gradient(180deg, #EF4444, #DC2626);
+  background: linear-gradient(
+    180deg,
+    #EF4444,
+    #DC2626,
+    #991B1B
+  );
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.3);
   transition: height 0.3s ease, filter 0.15s;
 }
 
-.chart-col:hover .chart-bar-fill { filter: brightness(1.15); }
+.chart-col:hover .chart-bar-fill {
+  filter: brightness(1.15);
+}
 
 .chart-value {
   position: absolute;
   left: 0;
   right: 0;
   text-align: center;
-  color: #F5F5F5;
+  color: #FFFFFF;
   font-size: 11px;
   font-weight: 600;
 }
@@ -330,14 +377,19 @@
   grid-template-columns: repeat(7, 1fr);
   gap: 10px;
   padding: 0 8px;
-  color: #B8B8BC;
+  color: #A1A1A8;
   font-size: 11px;
   text-align: center;
 }
 
-/* ---------- Aktivitas terbaru ---------- */
-.activity-panel { padding: 14px; }
-.activity-panel h2 { font-size: 16px; }
+/* Aktivitas terbaru */
+.activity-panel {
+  padding: 14px;
+}
+
+.activity-panel h2 {
+  font-size: 16px;
+}
 
 .activity-table-wrapper {
   width: 100%;
@@ -352,36 +404,57 @@
   text-align: left;
 }
 
-.activity-table thead { background: #3A3A3F; }
+.activity-table thead {
+  background: transparent;
+}
 
 .activity-table th,
 .activity-table td {
   padding: 10px 8px;
-  border-bottom: 1px solid #48484C;
+  border-bottom: 1px solid #38383D;
   vertical-align: top;
 }
 
 .activity-table th {
-  color: #FFF;
-  font-weight: 600;
+  color: #A1A1A8;
+  font-weight: 400;
 }
 
-.activity-table td { overflow-wrap: anywhere; }
+.activity-table td {
+  overflow-wrap: anywhere;
+}
 
 .activity-table th:first-child,
-.activity-table td:first-child { text-align: center; }
+.activity-table td:first-child {
+  text-align: center;
+}
 
+/* Warna status aktivitas */
+.status-menunggu {
+  color: #FACC15;
+}
+
+.status-selesai {
+  color: #4ADE80;
+}
+
+.status-ditolak {
+  color: #F87171;
+}
+
+/* Halaman placeholder */
 .admin-placeholder {
   min-height: 300px;
   padding: 24px;
-  background: #29292C;
-  border: 1px solid #38383C;
+  background: #19191C;
+  border: 1px solid #303034;
   border-radius: 8px;
 }
 
 .admin-placeholder h1 {
   margin-top: 0;
   font-size: 26px;
+  color: #FFFFFF;
 }
 
 .admin-placeholder p {
@@ -389,16 +462,17 @@
   font-size: 14px;
 }
 
+/* Footer */
 .admin-footer {
   padding: 18px 12px;
-  background: #29292C;
-  border-top: 1px solid #38383C;
-  color: #B8B8BC;
+  background: #101012;
+  border-top: 1px solid #29292C;
+  color: #A1A1A8;
   font-size: 12px;
   text-align: center;
 }
 
-/* ---------- Responsif ---------- */
+/* Responsif */
 @media (max-width: 900px) {
   .admin-navbar {
     align-items: flex-start;
@@ -412,9 +486,13 @@
     flex-wrap: wrap;
   }
 
-  .admin-main { padding: 18px 14px; }
+  .admin-main {
+    padding: 18px 14px;
+  }
 
-  .admin-welcome-heading h1 { font-size: 25px; }
+  .admin-welcome-heading h1 {
+    font-size: 25px;
+  }
 
   .admin-stats {
     padding: 0;
@@ -434,32 +512,51 @@
 }
 
 @media (max-width: 520px) {
-  .admin-navbar { padding: 10px 12px; }
+  .admin-navbar {
+    padding: 10px 12px;
+  }
 
   .admin-nav-link {
     font-size: 12px;
     padding: 7px 9px;
   }
 
-  .admin-main { padding: 14px 10px; }
+  .admin-main {
+    padding: 14px 10px;
+  }
 
-  .admin-welcome { padding: 12px; }
+  .admin-welcome {
+    padding: 12px;
+  }
 
-  .admin-welcome-heading { align-items: flex-start; }
+  .admin-welcome-heading {
+    align-items: flex-start;
+  }
 
   .admin-banner-logo {
     width: 44px;
     height: 44px;
   }
 
-  .admin-welcome-heading h1 { font-size: 21px; }
-  .admin-welcome-heading p { font-size: 12px; }
+  .admin-welcome-heading h1 {
+    font-size: 21px;
+  }
 
-  .admin-stats { flex-direction: column; }
+  .admin-welcome-heading p {
+    font-size: 12px;
+  }
 
-  .admin-stat-card { width: 100%; }
+  .admin-stats {
+    flex-direction: column;
+  }
 
-  .chart-area { grid-template-rows: 160px auto; }
+  .admin-stat-card {
+    width: 100%;
+  }
+
+  .chart-area {
+    grid-template-rows: 160px auto;
+  }
 
   .chart-cols,
   .chart-xaxis {
@@ -467,7 +564,11 @@
     padding: 0 4px;
   }
 
-  .chart-xaxis { font-size: 10px; }
+  .chart-xaxis {
+    font-size: 10px;
+  }
 
-  .activity-table { min-width: 400px; }
+  .activity-table {
+    min-width: 400px;
+  }
 }
