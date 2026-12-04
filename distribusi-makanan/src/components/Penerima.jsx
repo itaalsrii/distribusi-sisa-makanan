@@ -80,7 +80,7 @@ function LogoMakanan() {
 function LogoBanner() {
   return (
     <svg viewBox="0 0 100 100" fill="none" aria-label="Logo Surplus">
-      <circle cx="50" cy="50" r="50" fill="#e52529" />
+      <circle cx="50" cy="50" r="50" fill="#ffff" />
       <path
         d="M18 32 C27 42 35 22 49 28 C39 37 46 46 58 52 C73 60 67 77 49 84 C57 69 42 63 32 57 C23 52 27 43 18 32Z M65 19 C78 29 83 43 77 57 C72 49 64 42 66 34 C67 28 69 24 65 19Z M12 24 C18 14 28 8 39 6 C31 13 29 21 32 29 C24 25 18 25 12 24Z"
         fill="#29292c"

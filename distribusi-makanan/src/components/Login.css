@@ -1,38 +1,76 @@
 
+/* =====================================
+   LOGIN PAGE - SURPLUS
+===================================== */
+
 .login-page {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-  background: #f3f4f6;
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(153, 27, 27, 0.65) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 0% 75%,
+      rgba(127, 29, 29, 0.35) 0%,
+      transparent 35%
+    ),
+    #080809;
 }
+
+/* =====================================
+   LOGIN CARD
+===================================== */
 
 .login-card {
   width: 100%;
-  max-width: 520px;
-  background: #16171B;
-  border-radius: 20px;
-  padding: 28px 32px;
+  max-width: 350px;
+  padding: 20px 23px;
+  background: linear-gradient(
+    145deg,
+    #222329,
+    #191a1f
+  );
+  border: 1px solid #552326;
+  border-radius: 17px;
   color: #FFFFFF;
   text-align: left;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(220, 38, 38, 0.08);
 }
+
+/* =====================================
+   HEADER DAN LOGO
+===================================== */
 
 .login-header {
   text-align: center;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .login-logo {
   width: 56px;
   height: 56px;
-  margin: 0 auto 6px;
-  background: #DC2626;
-  border-radius: 14px;
+  margin: 0 auto 9px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: linear-gradient(
+    145deg,
+    #EF4444,
+    #B91C1C
+  );
+  border: 1px solid #F04449;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 5px rgba(220, 38, 38, 0.12),
+    0 0 20px rgba(220, 38, 38, 0.35);
 }
 
 .login-logo svg {
@@ -42,60 +80,72 @@
 
 .login-brand {
   margin: 0;
-  color: #DC2626;
+  color: #FFFFFF;
   font-size: 24px;
   font-weight: 700;
 }
 
 .login-title {
-  margin: 4px 0 0;
-  color: #FFFFFF;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 1px;
+  margin: 8px 0 0;
+  color: #DADADD;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
 .login-subtitle {
-  margin: 6px 0 0;
-  color: #FFFFFF;
-  font-size: 13px;
+  margin: 7px 0 0;
+  color: #A6A6AC;
+  font-size: 11px;
   font-weight: 400;
 }
+
+/* =====================================
+   FORM LOGIN
+===================================== */
 
 .login-card .form-group {
   display: flex;
   flex-direction: column;
-  margin-bottom: 14px;
+  margin-bottom: 11px;
   flex: 1;
   min-width: 0;
 }
 
 .login-card .form-group label {
-  font-size: 13px;
-  font-weight: 500;
   margin-bottom: 6px;
-  color: #FFFFFF;
+  color: #DADADD;
+  font-size: 10px;
+  font-weight: 500;
 }
 
 .login-card .form-group input {
   width: 100%;
-  background: #29292c;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-size: 14px;
+  min-height: 38px;
+  padding: 9px 11px;
+  background: #111114;
+  border: 1px solid #38383E;
+  border-radius: 9px;
   color: #FFFFFF;
-  outline: none;
   font-family: inherit;
+  font-size: 10px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .login-card .form-group input::placeholder {
-  color: #9a9a9f;
+  color: #77777F;
 }
 
 .login-card .form-group input:focus {
   border-color: #DC2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
 }
+
+/* =====================================
+   PASSWORD DAN ICON MATA
+===================================== */
 
 .login-card .password-wrap {
   position: relative;
@@ -111,14 +161,14 @@
   right: 8px;
   top: 50%;
   transform: translateY(-50%);
-  background: none;
-  border: none;
-  padding: 4px;
-  color: #9a9a9f;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 4px;
+  background: none;
+  border: none;
+  color: #929297;
+  cursor: pointer;
 }
 
 .login-card .toggle-eye:hover {
@@ -126,55 +176,109 @@
 }
 
 .login-card .toggle-eye svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
+/* =====================================
+   PESAN ERROR
+===================================== */
+
 .login-card .form-error {
-  color: #ff6b6b;
-  font-size: 13px;
   margin: 0 0 10px;
+  color: #F87171;
+  font-size: 11px;
   text-align: center;
 }
+
+/* =====================================
+   TOMBOL MASUK
+===================================== */
 
 .btn-login {
   width: 100%;
-  background: #DC2626;
-  color: #FFFFFF;
+  margin-top: 3px;
+  padding: 10px 12px;
   border: none;
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: 9px;
+  background: linear-gradient(
+    100deg,
+    #EF4444,
+    #DC2626 65%,
+    #B91C1C
+  );
+  color: #FFFFFF;
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
-  margin-top: 4px;
+  box-shadow: 0 5px 15px rgba(220, 38, 38, 0.25);
+  transition: background 0.2s, transform 0.2s;
 }
 
 .btn-login:hover {
-  background: #B91C1C;
+  background: linear-gradient(
+    100deg,
+    #F87171,
+    #DC2626
+  );
+  transform: translateY(-1px);
 }
 
+/* =====================================
+   FOOTER
+===================================== */
+
 .login-footer {
-  text-align: center;
-  color: #9a9a9f;
-  font-size: 13px;
+  margin: 14px 0 0;
+  color: #A6A6AC;
+  font-size: 10px;
   font-weight: 400;
-  margin: 16px 0 0;
+  text-align: center;
 }
 
 .login-footer a {
-  color: #DC2626;
-  font-weight: 600;
+  color: #F04449;
+  font-weight: 700;
   text-decoration: none;
 }
 
 .login-footer a:hover {
+  color: #FCA5A5;
   text-decoration: underline;
 }
 
+/* =====================================
+   RESPONSIVE MOBILE
+===================================== */
+
 @media (max-width: 560px) {
+  .login-page {
+    padding: 20px 16px;
+  }
+
   .login-card {
-    padding: 24px 18px;
+    max-width: 350px;
+    padding: 22px 20px;
+    border-radius: 16px;
+  }
+
+  .login-brand {
+    font-size: 23px;
+  }
+
+  .login-logo {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+@media (max-width: 350px) {
+  .login-card {
+    padding: 20px 16px;
+  }
+
+  .login-subtitle {
+    font-size: 10px;
   }
 }
