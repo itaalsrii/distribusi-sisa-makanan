@@ -1,130 +1,204 @@
-/* ===== Banner ===== */
-.lk-banner {
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap');
+
+/* ===== Halaman ===== */
+.lk-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1720px;
+  margin: 0 auto;
+  padding: 28px 64px 60px;
   display: flex;
-  align-items: center;
-  gap: 20px;
-  background-color: var(--lk-surface);
-  padding: 28px 60px;
+  flex-direction: column;
+  gap: 36px;
+  font-family: 'DM Sans', sans-serif;
+  color: #f4f1f0;
+  text-align: left;
 }
 
+.lk-page * {
+  box-sizing: border-box;
+}
+
+/* ===== Banner ===== */
+.lk-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 36px;
+  padding: 50px 60px;
+  border: 1px solid rgba(229, 37, 31, 0.38);
+  border-radius: 32px;
+  background: linear-gradient(105deg, #d0342f 0%, #a3171b 38%, #3a1013 66%, #151113 100%);
+  box-shadow: 0 14px 45px rgba(229, 37, 31, 0.25);
+}
+
+/* garis miring */
+.lk-banner::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 68%;
+  width: 100px;
+  height: 140%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 65%, rgba(255, 255, 255, 0.07) 65%);
+  pointer-events: none;
+}
+
+.lk-banner > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===== Logo ===== */
+.lk-banner-ikon {
+  width: 128px;
+  height: 128px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #85211f;
+  border: 3px solid rgba(255, 255, 255, 0.7);
+  color: #fff;
+}
+
+.lk-banner-ikon svg {
+  width: 64px;
+  height: 64px;
+}
+
+/* ===== Tulisan ===== */
 .lk-judul {
   margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  color: #fff;
 }
 
 .lk-subjudul {
-  margin: 4px 0 0;
-  color: var(--lk-muted);
-  font-size: 1.1rem;
+  margin: 12px 0 0;
+  font-size: 18px;
+  color: #f1dede;
 }
 
+/* ===== Tombol ===== */
 .lk-banner-aksi {
-  margin-left: auto;
   display: flex;
-  gap: 16px;
+  gap: 12px;
+  margin-left: auto;
 }
 
-/* ===== Tombol unduh ===== */
 .lk-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: var(--lk-text);
-  border: 1.5px solid;
-  border-radius: 10px;
-  padding: 11px 20px;
-  font-size: 1rem;
+  gap: 12px;
+  height: 54px;
+  padding: 0 28px;
+  border-radius: 999px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 17px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.lk-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.lk-btn svg {
+  width: 24px;
+  height: 24px;
 }
 
 .lk-btn-excel {
-  background-color: rgba(34, 197, 94, 0.22);
-  border-color: #2f7d4f;
+  background: linear-gradient(135deg, #4f8a5b, #386342);
+  border: 1px solid #5f9c6b;
+  color: #fff;
 }
 
 .lk-btn-pdf {
-  background-color: #a82b27;
-  border-color: var(--lk-primary);
+  background: #fff;
+  border: 1px solid #fff;
+  color: #962826;
+}
+
+.lk-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 /* ===== Tabel ===== */
-.lk-section {
-  padding: 56px 60px 56px;
-}
-
 .lk-table-card {
-  background-color: var(--lk-surface);
-  border-radius: 18px;
-  padding: 12px 24px 28px;
-  min-height: 380px;
   overflow-x: auto;
+  border: 1px solid #2d2d33;
+  border-radius: 30px;
+  background: #1b1a1e;
 }
 
 .lk-table {
   width: 100%;
-  min-width: 980px;
   border-collapse: collapse;
-  table-layout: fixed;
 }
 
-.lk-col-nama { width: 17%; }
-.lk-col-waktu { width: 17%; }
-.lk-col-makanan { width: 20%; }
-.lk-col-jumlah { width: 9%; }
-.lk-col-nominal { width: 15%; }
-.lk-col-alamat { width: 22%; }
-
-.lk-th {
+.lk-table th {
+  padding: 24px;
+  background: #242327;
+  color: #a9a3a2;
+  font-size: 15px;
+  font-weight: 500;
   text-align: left;
-  padding: 24px 14px;
-  font-size: 1.05rem;
+  border-bottom: 1px solid #3a393f;
+}
+
+.lk-table td {
+  padding: 28px 24px;
+  font-size: 15px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #2d2d33;
+}
+
+.lk-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lk-table td strong {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px;
+}
+
+/* kolom Jumlah dan Nominal rata tengah */
+.lk-table th:nth-child(4),
+.lk-table th:nth-child(5),
+.lk-table td:nth-child(4),
+.lk-table td:nth-child(5) {
+  text-align: center;
+}
+
+.lk-gratis {
+  display: inline-block;
+  padding: 4px 14px;
+  border: 1px solid #7fdd8c;
+  border-radius: 999px;
+  background: rgba(76, 199, 111, 0.16);
+  color: #7fdd8c;
+  font-size: 13px;
   font-weight: 700;
-  border-bottom: 2px solid var(--lk-bg);
 }
 
-.lk-td {
-  text-align: left;
-  padding: 22px 14px;
-  font-size: 1rem;
-  vertical-align: middle;
-  line-height: 1.5;
-  word-break: break-word;
-}
-
-.lk-th.lk-tengah,
-.lk-td.lk-tengah {
+.lk-table td.lk-kosong {
+  padding: 90px 20px;
   text-align: center;
+  color: #a9a3a2;
 }
 
-.lk-td.lk-kosong {
-  text-align: center;
-  color: var(--lk-muted);
-  padding: 90px 14px;
-}
-
-.lk-kosong-judul {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--lk-text);
-}
-
-.lk-kosong-teks {
-  margin-top: 6px;
-}
-
-/* ===== iframe tersembunyi untuk cetak PDF ===== */
+/* ===== Cetak PDF ===== */
 .lk-iframe-cetak {
   position: fixed;
-  right: 0;
-  bottom: 0;
   width: 0;
   height: 0;
   border: 0;
+  visibility: hidden;
 }

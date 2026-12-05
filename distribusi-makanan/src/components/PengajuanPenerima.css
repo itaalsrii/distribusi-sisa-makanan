@@ -55,3 +55,7 @@
   .pp-banner > svg { display: none; }
   .pp-judul { font-size: 30px; }
 }
+/* logo disamain dengan Laporan */
+.pp-banner > svg {
+  background: #85211f;
+}
