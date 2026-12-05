@@ -4,8 +4,8 @@ import './MitraNavbar.css';
 
 const menus = [
   { key: 'home', label: 'Beranda' },
-  { key: 'makanan', label: 'Makanan' },
-  { key: 'pengajuan', label: 'Pengajuan' },
+  { key: 'makanan', label: 'Katalog Makanan Saya' },
+  { key: 'pengajuan', label: 'Pengajuan Penerima' },
   { key: 'laporan', label: 'Laporan' }
 ];
 

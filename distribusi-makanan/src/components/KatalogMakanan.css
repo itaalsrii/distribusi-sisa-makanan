@@ -1,381 +1,82 @@
-/* ===== Banner ===== */
-.km-banner {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  background-color: var(--km-surface);
-  padding: 28px 60px;
-  flex-wrap: wrap;
-}
+.km-page { max-width: 1720px; margin: 0 auto; padding: 0 64px; box-sizing: border-box; color: #f4f1f0; }
+.km-page * { box-sizing: border-box; }
 
-.km-judul {
-  margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
-}
+/* ===== BANNER ===== */
+.km-banner { position: relative; overflow: hidden; display: flex; align-items: center; flex-wrap: wrap; gap: 36px; padding: 50px 60px; border: 1px solid rgba(229,37,31,.38); border-radius: 32px; background: linear-gradient(105deg, #d0342f 0%, #a3171b 38%, #3a1013 66%, #151113 100%); box-shadow: 0 14px 45px rgba(229,37,31,.25); }
+.km-banner::after { content: ""; position: absolute; top: -20%; left: 68%; width: 100px; height: 140%; transform: skewX(-18deg); background: linear-gradient(90deg, rgba(0,0,0,.18) 65%, rgba(255,255,255,.07) 65%); pointer-events: none; }
+.km-banner > * { position: relative; z-index: 1; }
+.km-banner-ikon { width: 128px; height: 128px; display: flex; align-items: center; justify-content: center; border: 3px solid rgba(255,255,255,.7); border-radius: 50%; }
+.km-judul { margin: 0; font: 800 48px "Bricolage Grotesque", sans-serif; }
+.km-subjudul { margin: 10px 0 0; color: #f1dede; font-size: 18px; }
+.km-banner-aksi { display: flex; flex-wrap: wrap; gap: 18px; margin-left: auto; }
 
-.km-subjudul {
-  margin: 4px 0 0;
-  color: var(--km-muted);
-  font-size: 1.1rem;
-}
+/* ===== TOMBOL ===== */
+.km-btn { padding: 13px 28px; border: 1px solid transparent; border-radius: 999px; font: 700 16px "DM Sans", sans-serif; cursor: pointer; }
+.km-btn-header { padding: 20px 32px; }
+.km-btn-bayar { background: rgba(0,0,0,.1); border-color: rgba(255,255,255,.3); color: #fff; }
+.km-btn-tambah { background: #fff; color: #a3171b; }
+.km-btn-edit { background: #f2c14b; color: #1a1a1a; }
+.km-btn-outline { background: transparent; border-color: #f0453f; color: #ff7a73; }
+.km-btn-simpan, .km-btn-konfirmasi { padding: 16px 34px; background: linear-gradient(135deg, #e25448, #8f2422); color: #fff; box-shadow: 0 10px 25px rgba(220,38,38,.3); }
+.km-btn-batal { padding: 16px 34px; border: 1px solid #3a393f; border-radius: 999px; background: #27262b; color: #fff; font: 500 16px "DM Sans", sans-serif; cursor: pointer; }
 
-.km-banner-aksi {
-  margin-left: auto;
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+/* ===== KARTU ===== */
+.km-section { padding-top: 36px; }
+.km-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 32px; align-items: start; }
+.km-card { padding: 24px; background: #1d1d21; border: 1px solid #2d2d33; border-radius: 30px; }
+.km-kosong { padding: 90px 20px; text-align: center; }
+.km-kosong-judul { font-size: 20px; font-weight: 700; }
+.km-kosong-teks { margin-top: 8px; color: #a9a3a2; }
+.km-foto { display: block; width: 100%; height: 220px; object-fit: cover; border-radius: 22px; }
+.km-foto-habis { opacity: .45; }
+.km-foto-kosong { display: flex; align-items: center; justify-content: center; background: #29292e; color: #a9a3a2; }
+.km-foto-preview { width: 220px; height: 150px; margin-top: 14px; }
+.km-info-atas { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.km-badge { padding: 8px 18px; border: 1px solid; border-radius: 999px; font-size: 15px; font-weight: 700; }
+.km-badge-warning { color: #f2c14b; background: rgba(242,166,43,.12); border-color: #8a6d2c; }
+.km-badge-success { color: #6fd98d; background: rgba(76,199,111,.12); border-color: #3f7a50; }
+.km-badge-primary { color: #ff7a73; border-color: #f0453f; }
+.km-stok { color: #bdb8b7; font-size: 15px; }
+.km-nama { margin: 16px 0 8px; font: 700 28px "Bricolage Grotesque", sans-serif; }
+.km-terklaim { margin-top: 12px; color: #bdb8b7; font-size: 15px; }
+.km-progress { height: 8px; margin-top: 12px; overflow: hidden; background: #2d2d33; border-radius: 999px; }
+.km-progress div { height: 100%; background: linear-gradient(90deg, #a3171b, #f0453f); }
+.km-card-aksi { display: flex; justify-content: flex-end; gap: 16px; margin-top: 18px; }
 
-/* ===== Tombol ===== */
-.km-btn {
-  border: 1.5px solid;
-  border-radius: 8px;
-  padding: 7px 18px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-}
+/* ===== POPUP ===== */
+.km-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; overflow-y: auto; padding: 24px 16px; background: rgba(8,7,8,.85); }
+.km-modal { width: 100%; margin: auto; padding: 44px; border: 1px solid #6e2b2d; border-radius: 32px; background: radial-gradient(ellipse at 100% 0%, rgba(160,70,70,.25), transparent 40%), linear-gradient(180deg, #222125, #1b1a1e); box-shadow: 0 0 45px rgba(185,28,28,.18); }
+.km-modal-form, .km-modal-bayar { max-width: 860px; }
+.km-modal-hapus { max-width: 520px; text-align: center; }
+.km-modal-judul { margin: 0; font: 800 34px "Bricolage Grotesque", sans-serif; }
+.km-modal-sub { margin: 10px 0 32px; color: #bdb8bd; font-size: 17px; line-height: 1.5; }
+.km-modal-aksi { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 16px; margin-top: 34px; }
+.km-hapus-aksi { justify-content: center; }
 
-.km-btn-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 22px;
-  font-size: 0.95rem;
-  color: var(--km-text);
-}
+/* ===== FORM ===== */
+.km-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 26px; }
+.km-penuh { grid-column: 1 / -1; }
+.km-label { display: block; margin-bottom: 11px; color: #d8d5d8; font-size: 14px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.km-input { width: 100%; height: 58px; padding: 0 18px; border: 1px solid #3b393e; border-radius: 16px; outline: none; background: #131215; color: #fff; font: 400 16px "DM Sans", sans-serif; color-scheme: dark; }
+.km-input::placeholder { color: #77747a; }
+.km-input:focus { border-color: #e25448; }
+.km-input[type="file"] { height: auto; padding: 14px 18px; border: 1px dashed #e25448; border-radius: 18px; background: rgba(226,84,72,.07); color: #bdb8bd; }
+.km-input[type="file"]::file-selector-button { margin-right: 18px; padding: 12px 22px; border: none; border-radius: 999px; background: linear-gradient(135deg, #e25448, #8f2422); color: #fff; font: 700 14px "DM Sans", sans-serif; cursor: pointer; }
+.km-hint, .km-sub-teks { margin-top: 6px; color: #a9a3a2; font-size: 14px; }
+.km-sub-judul { font: 700 20px "Bricolage Grotesque", sans-serif; }
+.km-error { margin: 20px 0 0; color: #ff7a73; }
+.km-qris-preview { margin-top: 14px; }
+.km-qris-gambar { display: block; max-width: 220px; max-height: 220px; padding: 8px; border-radius: 14px; background: #fff; }
+.km-btn-hapus-qris { margin-top: 12px; }
 
-.km-btn-bayar {
-  background-color: transparent;
-  border-color: var(--km-muted);
-}
-
-.km-btn-tambah {
-  background-color: var(--km-primary);
-  border-color: var(--km-primary);
-}
-
-.km-btn-edit,
-.km-btn-simpan {
-  background-color: var(--km-warning);
-  border-color: var(--km-warning);
-  color: #1a1a1a;
-}
-
-.km-btn-simpan {
-  padding: 10px 22px;
-}
-
-.km-btn-outline {
-  background-color: transparent;
-  border-color: var(--km-primary);
-  color: var(--km-primary);
-}
-
-.km-btn-hapus-qris {
-  margin-top: 10px;
-}
-
-.km-btn-batal {
-  background-color: #6b6b70;
-  color: var(--km-text);
-  border: none;
-  border-radius: 8px;
-  padding: 10px 26px;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.km-btn-konfirmasi {
-  background-color: #a82b27;
-  color: var(--km-text);
-  border: 1.5px solid var(--km-primary);
-  border-radius: 8px;
-  padding: 10px 22px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* ===== Daftar kartu ===== */
-.km-section {
-  padding: 32px 60px 40px;
-}
-
-.km-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 20px;
-  align-items: start;
-}
-
-.km-card {
-  background-color: var(--km-surface);
-  border-radius: 18px;
-  padding: 20px;
-}
-
-.km-kosong {
-  text-align: center;
-  padding: 90px 20px;
-}
-
-.km-kosong-judul {
-  font-size: 1.1rem;
-  font-weight: 600;
-}
-
-.km-kosong-teks {
-  margin-top: 6px;
-  color: var(--km-muted);
-}
-
-.km-foto {
-  width: 100%;
-  height: 210px;
-  object-fit: cover;
-  border-radius: 14px;
-  border: 1.5px solid var(--km-border);
-  display: block;
-  box-sizing: border-box;
-}
-
-.km-foto-habis {
-  opacity: 0.45;
-}
-
-.km-foto-kosong {
-  background-color: var(--km-surface-light);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--km-muted);
-  font-size: 0.9rem;
-}
-
-.km-foto-preview {
-  width: 220px;
-  height: 150px;
-  margin-top: 12px;
-}
-
-.km-info-atas {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 12px;
-}
-
-.km-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border: 1px solid;
-  background-color: rgba(255, 255, 255, 0.04);
-  border-radius: 6px;
-  padding: 2px 8px;
-}
-
-.km-badge-warning {
-  color: var(--km-warning);
-  border-color: var(--km-warning);
-}
-
-.km-badge-success {
-  color: var(--km-success);
-  border-color: var(--km-success);
-}
-
-.km-badge-primary {
-  color: var(--km-primary);
-  border-color: var(--km-primary);
-}
-
-.km-stok {
-  font-size: 0.85rem;
-}
-
-.km-nama {
-  font-size: 1.3rem;
-  font-weight: 700;
-  margin: 6px 0 2px;
-}
-
-.km-batas {
-  font-size: 0.9rem;
-}
-
-.km-terklaim,
-.km-sub-teks {
-  font-size: 0.85rem;
-  color: var(--km-muted);
-  margin-top: 2px;
-}
-
-.km-card-aksi {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-/* ===== Modal ===== */
-.km-overlay {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.75);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  overflow-y: auto;
-  z-index: 1000;
-}
-
-.km-modal {
-  background-color: var(--km-bg);
-  border-radius: 22px;
-  padding: 32px 36px;
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid var(--km-border);
-}
-
-.km-modal-form {
-  max-width: 760px;
-}
-
-.km-modal-bayar {
-  max-width: 620px;
-}
-
-.km-modal-hapus {
-  max-width: 480px;
-  text-align: center;
-}
-
-.km-modal-judul {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.km-modal-sub {
-  margin: 4px 0 24px;
-  color: var(--km-muted);
-}
-
-.km-modal-sub-bayar {
-  line-height: 1.5;
-}
-
-.km-modal-aksi {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 28px;
-}
-
-/* ===== Form ===== */
-.km-form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px 24px;
-}
-
-.km-penuh {
-  grid-column: 1 / -1;
-}
-
-.km-label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.km-input {
-  width: 100%;
-  box-sizing: border-box;
-  background-color: var(--km-surface);
-  color: var(--km-text);
-  border: none;
-  border-radius: 10px;
-  padding: 13px 16px;
-  font-size: 0.95rem;
-  font-family: inherit;
-  color-scheme: dark;
-}
-
-.km-hint {
-  margin-top: 6px;
-  font-size: 0.82rem;
-  color: var(--km-muted);
-}
-
-.km-error {
-  color: var(--km-primary);
-  margin: 18px 0 0;
-  font-size: 0.9rem;
-}
-
-/* ===== Pengaturan pembayaran ===== */
-.km-sub-judul {
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-
-.km-qris-header {
-  margin-top: 4px;
-}
-
-.km-qris-preview {
-  margin-top: 12px;
-}
-
-.km-qris-gambar {
-  max-width: 220px;
-  max-height: 220px;
-  object-fit: contain;
-  background-color: #fff;
-  border-radius: 12px;
-  padding: 8px;
-  display: block;
-}
-
-/* ===== Konfirmasi hapus ===== */
-.km-hapus-ikon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid var(--km-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 10px;
-}
-
-.km-hapus-judul {
-  margin: 0 0 10px;
-  font-size: 1.3rem;
-  font-weight: 700;
-}
-
-.km-hapus-teks {
-  margin: 0;
-  color: var(--km-muted);
-  line-height: 1.5;
-}
-
-.km-hapus-nama {
-  color: var(--km-text);
-}
-
-.km-hapus-aksi {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  margin-top: 26px;
+/* ===== HP ===== */
+@media (max-width: 700px) {
+  .km-page { padding: 0 20px; }
+  .km-banner { padding: 28px 22px; gap: 18px; }
+  .km-banner-ikon { display: none; }
+  .km-judul { font-size: 30px; }
+  .km-banner-aksi { margin-left: 0; }
+  .km-modal { padding: 26px 20px; border-radius: 24px; }
+  .km-modal-judul { font-size: 26px; }
+  .km-form-grid { grid-template-columns: 1fr; }
 }
