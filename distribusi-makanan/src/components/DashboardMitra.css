@@ -1,0 +1,45 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap");
+
+body { margin: 0; }
+
+.dashboard-mitra {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  color: #f4f1f0;
+  font-family: "DM Sans", sans-serif;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(163, 23, 27, 0.4), transparent 45%),
+    radial-gradient(ellipse at 0% 90%, rgba(163, 23, 27, 0.22), transparent 40%),
+    #111113;
+}
+
+.dashboard-mitra-main { flex: 1; width: 100%; box-sizing: border-box; padding: 28px 0 40px; }
+
+.dashboard-mitra-beranda { box-sizing: border-box; max-width: 1720px; margin: 0 auto; padding: 0 64px; }
+
+.dashboard-mitra-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin: 24px 0;
+}
+
+.dashboard-mitra-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 16fr) minmax(0, 9fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.dashboard-mitra-footer { padding: 18px; text-align: center; color: #a9a3a2; font-size: 13px; border-top: 1px solid #2d2d33; }
+
+@media (max-width: 1000px) {
+  .dashboard-mitra-beranda { padding: 0 20px; }
+  .dashboard-mitra-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dashboard-mitra-panels { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .dashboard-mitra-stats { grid-template-columns: 1fr; }
+}

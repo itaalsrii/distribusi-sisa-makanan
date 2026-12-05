@@ -1,0 +1,10 @@
+.status-panel { padding: 34px 36px; background: #1d1d21; border: 1px solid #2d2d33; border-radius: 32px; }
+.panel-title { margin: 0 0 24px; padding-left: 14px; border-left: 7px solid #e5251f; border-radius: 4px; font: 800 28px "Bricolage Grotesque", sans-serif; }
+.status-item { display: flex; align-items: center; gap: 20px; margin-top: 18px; padding: 15px 20px 15px 15px; background: #111113; border: 1px solid #2d2d33; border-radius: 20px; }
+.status-pic { flex-shrink: 0; width: 68px; height: 68px; display: flex; align-items: center; justify-content: center; object-fit: cover; border-radius: 16px; background: linear-gradient(135deg, #5c1517, #151113); color: #f0453f; font: 800 24px "Bricolage Grotesque", sans-serif; }
+.status-info { flex: 1; min-width: 0; }
+.status-info strong { display: block; font: 700 22px "Bricolage Grotesque", sans-serif; }
+.status-info span, .status-empty { color: #a9a3a2; }
+.status-badge { padding: 11px 22px; border: 1px solid; border-radius: 999px; font-size: 15px; font-weight: 700; }
+.status-badge.menunggu { color: #f2c14b; background: rgba(242, 166, 43, 0.12); }
+.status-badge.disalurkan { color: #6fd98d; background: rgba(76, 199, 111, 0.12); }

@@ -1,0 +1,5 @@
+.panduan-panel { padding: 34px 36px; background: #1d1d21; border: 1px solid #2d2d33; border-radius: 32px; }
+.panduan-panel h2 { margin: 0 0 22px; padding-left: 14px; border-left: 7px solid #e5251f; border-radius: 4px; font: 800 28px "Bricolage Grotesque", sans-serif; }
+.panduan-panel ul { margin: 0; padding: 0; list-style: none; }
+.panduan-panel li { display: flex; align-items: center; gap: 18px; margin-top: 18px; color: #e3dedd; font-size: 17px; }
+.panduan-panel li span { flex-shrink: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid #e5251f; border-radius: 50%; background: rgba(229, 37, 31, 0.15); color: #f0453f; font-size: 14px; }

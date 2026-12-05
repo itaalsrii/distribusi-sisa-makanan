@@ -1,0 +1,37 @@
+.welcome-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 50px 56px;
+  border: 1px solid rgba(229, 37, 31, 0.38);
+  border-radius: 32px;
+  background: linear-gradient(105deg, #d0342f 0%, #a3171b 38%, #3a1013 66%, #151113 100%);
+  box-shadow: 0 14px 45px rgba(229, 37, 31, 0.25);
+}
+
+.welcome-hero::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 68%;
+  width: 100px;
+  height: 140%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, rgba(0,0,0,0.18) 65%, rgba(255,255,255,0.07) 65%);
+}
+
+.welcome-hero-text, .welcome-hero-btn { position: relative; z-index: 1; }
+.welcome-hero h1 { margin: 0; color: #fff; font: 800 50px "Bricolage Grotesque", sans-serif; }
+.welcome-hero p { margin: 12px 0 0; color: #f1dede; font-size: 18px; }
+
+.welcome-hero-btn { padding: 22px 40px; border: none; border-radius: 999px; background: #fff; color: #a3171b; font: 700 18px "Bricolage Grotesque", sans-serif; cursor: pointer; }
+
+@media (max-width: 560px) {
+  .welcome-hero { padding: 28px 22px; border-radius: 22px; }
+  .welcome-hero h1 { font-size: 32px; }
+  .welcome-hero-btn { width: 100%; padding: 16px; }
+}

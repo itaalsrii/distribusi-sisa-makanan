@@ -8,9 +8,7 @@ import PanduanKelayakan from './PanduanKelayakan';
 import PengajuanPenerima from './PengajuanPenerima';
 import KatalogMakanan from './KatalogMakanan';
 import LaporanMitra from './LaporanMitra';
-import { colors } from '../theme';
-
-const SKALA_BERANDA = '1.15';
+import './DashboardMitra.css';
 
 // baca data Mitra yang lagi login (disimpan oleh Login.jsx)
 function bacaSession() {
@@ -48,17 +46,11 @@ export default function DashboardMitra() {
 
   const namaMitra = session.namaUsaha || session.nama;
 
-  const selebarLayar =
-    activePage === 'home' ||
-    activePage === 'pengajuan' ||
-    activePage === 'makanan' ||
-    activePage === 'laporan';
-
   // ---------- data asli dari localStorage (dibaca ulang tiap pindah menu) ----------
   const makananMitra = bacaList('surplus_makanan').filter((m) => samaNama(m.restoran, namaMitra));
   const klaimMitra = bacaList('surplus_klaim').filter((k) => samaNama(k.restoran, namaMitra));
 
-  // klaim yang ditolak nggak dihitung 
+  // klaim yang ditolak nggak dihitung
   const klaimAktif = klaimMitra.filter((k) => k.status !== 'Ditolak');
   const klaimSelesai = klaimAktif.filter((k) => k.status === 'Selesai');
   const klaimBerjalan = klaimAktif.filter((k) => k.status !== 'Selesai');
@@ -107,63 +99,16 @@ export default function DashboardMitra() {
     }
   ];
 
-  const pageStyle = {
-    fontFamily: '"Inter", "Segoe UI", sans-serif',
-    backgroundColor: colors.bg,
-    color: colors.text,
-    minHeight: '100vh',
-    display: 'flex',
-    flexDirection: 'column'
-  };
-
-  const mainStyle = {
-    flex: 1,
-    padding: selebarLayar ? '28px 0 0' : '28px 30px',
-    maxWidth: selebarLayar ? 'none' : '1200px',
-    width: '100%',
-    margin: '0 auto',
-    boxSizing: 'border-box'
-  };
-
-  const berandaStyle = {
-    padding: '0 60px 40px',
-    boxSizing: 'border-box',
-    zoom: SKALA_BERANDA
-  };
-
-  const statGrid = {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-    gap: '20px',
-    marginBottom: '24px'
-  };
-
-  const panelGrid = {
-    display: 'grid',
-    gridTemplateColumns: 'minmax(0, 3fr) minmax(0, 2fr)',
-    gap: '20px',
-    alignItems: 'start'
-  };
-
-  const footerStyle = {
-    textAlign: 'center',
-    padding: '18px',
-    backgroundColor: colors.surface,
-    borderTop: `1px solid ${colors.border}`,
-    color: colors.muted,
-    fontSize: '0.9rem'
-  };
-
   return (
-    <div style={pageStyle}>
+    <div className="dashboard-mitra">
       <MitraNavbar activePage={activePage} setActivePage={setActivePage} namaMitra={namaMitra} />
 
-      <main style={mainStyle}>
+      <main className="dashboard-mitra-main">
         {activePage === 'home' && (
-          <div style={berandaStyle}>
+          <div className="dashboard-mitra-beranda">
             <WelcomeHero namaMitra={namaMitra} onBagikan={() => setActivePage('makanan')} />
 
-            <div style={statGrid}>
+            <div className="dashboard-mitra-stats">
               {stats.map((item) => (
                 <StatCard
                   key={item.label}
@@ -175,7 +120,7 @@ export default function DashboardMitra() {
               ))}
             </div>
 
-            <div style={panelGrid}>
+            <div className="dashboard-mitra-panels">
               <StatusMakanan daftarMakanan={daftarMakananTampil} />
               <PanduanKelayakan />
             </div>
@@ -186,7 +131,9 @@ export default function DashboardMitra() {
         {activePage === 'laporan' && <LaporanMitra namaMitra={namaMitra} />}
       </main>
 
-      <footer style={footerStyle}>© 2026 Surplus – Platform Distribusi Makanan Berlebih.</footer>
+      <footer className="dashboard-mitra-footer">
+        © 2026 Surplus – Platform Distribusi Makanan Berlebih.
+      </footer>
     </div>
   );
 }

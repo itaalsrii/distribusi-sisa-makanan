@@ -1,38 +1,16 @@
 import React from 'react';
 import Icon from './Icons';
-import { colors } from '../theme';
+import './StatCard.css';
 
 export default function StatCard({ icon, label, value, color }) {
-  const cardStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '14px',
-    backgroundColor: colors.surface,
-    border: `1px solid ${colors.border}`,
-    borderRadius: '14px',
-    padding: '16px 18px'
-  };
-
-  const iconBox = {
-    width: '44px',
-    height: '44px',
-    borderRadius: '10px',
-    backgroundColor: `${color}26`,
-    color: color,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0
-  };
-
   return (
-    <div style={cardStyle}>
-      <div style={iconBox}>
-        <Icon name={icon} size={22} />
+    <div className="stat-card">
+      <div className="stat-icon" style={{ color, background: `${color}26`, borderColor: `${color}55` }}>
+        <Icon name={icon} size={28} />
       </div>
       <div>
-        <div style={{ fontSize: '0.95rem', fontWeight: 600 }}>{label}</div>
-        <div style={{ fontSize: '0.9rem', color: colors.muted, marginTop: '2px' }}>{value}</div>
+        <p>{label}</p>
+        <strong>{value}</strong>
       </div>
     </div>
   );
