@@ -1,212 +1,284 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap");
 
-/* ============ HALAMAN ============ */
+/* =====================================
+   LOGIN PAGE - SURPLUS
+===================================== */
+
 .login-page {
-  --merah: #e52529;
-  --merah-terang: #ff4a4e;
-  --merah-gelap: #8f0f14;
-  --hitam: #070708;
-  --garis: #3a3a42;
-  --teks: #f5f2f2;
-  --teks-redup: #c4bfc0;
-  --font-judul: "Bricolage Grotesque", "Segoe UI", sans-serif;
-  --font-isi: "DM Sans", "Segoe UI", sans-serif;
-
-  position: relative;
-  overflow: hidden;
   min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 40px 16px;
-  color: var(--teks);
-  font-family: var(--font-isi);
-  background: var(--hitam);
-}
-.login-page *,
-.login-page *::before,
-.login-page *::after { box-sizing: border-box; }
-
-.login-page::before,
-.login-page::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(120px);
-  pointer-events: none;
-}
-.login-page::before {
-  width: 640px; height: 460px;
-  top: -140px; right: -120px;
-  background: rgba(229, 37, 41, 0.42);
-}
-.login-page::after {
-  width: 520px; height: 520px;
-  bottom: -200px; left: -160px;
-  background: rgba(229, 37, 41, 0.18);
-}
-
-/* ============ KARTU ============ */
-.login-card {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  max-width: 440px;
-  padding: 44px 40px 36px;
-  border-radius: 28px;
-  border: 1px solid rgba(229, 37, 41, 0.35);
-  background:
-    radial-gradient(420px 200px at 100% 0%, rgba(229, 37, 41, 0.16), transparent 70%),
-    linear-gradient(180deg, #232328, #19191d);
-  box-shadow: 0 40px 100px -24px rgba(0, 0, 0, 0.9), 0 0 80px -30px rgba(229, 37, 41, 0.6);
-}
-.login-card::before {
-  content: "";
-  position: absolute;
-  top: -1px; left: 12%; right: 12%;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--merah-terang), transparent);
-}
-
-/* ============ HEADER ============ */
-.login-header {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  margin-bottom: 30px;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(153, 27, 27, 0.65) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 0% 75%,
+      rgba(127, 29, 29, 0.35) 0%,
+      transparent 35%
+    ),
+    #080809;
+}
+
+/* =====================================
+   LOGIN CARD
+===================================== */
+
+.login-card {
+  width: 100%;
+  max-width: 350px;
+  padding: 20px 23px;
+  background: linear-gradient(
+    145deg,
+    #222329,
+    #191a1f
+  );
+  border: 1px solid #552326;
+  border-radius: 17px;
+  color: #FFFFFF;
+  text-align: left;
+  box-shadow:
+    0 10px 35px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(220, 38, 38, 0.08);
+}
+
+/* =====================================
+   HEADER DAN LOGO
+===================================== */
+
+.login-header {
   text-align: center;
-}
-.login-logo {
-  position: relative;
-  width: 78px;
-  height: 78px;
-  padding: 16px;
   margin-bottom: 18px;
-  border-radius: 24px;
-  background: linear-gradient(145deg, var(--merah-terang), var(--merah-gelap));
-  box-shadow: 0 12px 34px rgba(229, 37, 41, 0.55);
 }
-.login-logo svg { width: 100%; height: 100%; display: block; }
+
+.login-logo {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    145deg,
+    #EF4444,
+    #B91C1C
+  );
+  border: 1px solid #F04449;
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 5px rgba(220, 38, 38, 0.12),
+    0 0 20px rgba(220, 38, 38, 0.35);
+}
+
+.login-logo svg {
+  width: 38px;
+  height: 38px;
+}
 
 .login-brand {
   margin: 0;
-  font-family: var(--font-judul);
-  font-weight: 800;
-  font-size: 2.6rem;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  color: #FFFFFF;
+  font-size: 24px;
+  font-weight: 700;
 }
+
 .login-title {
-  margin: 14px 0 0;
-  padding-left: 0.18em;
-  font: 500 0.85rem var(--font-isi);
-  letter-spacing: 0.18em;
-  color: #d9d4d5;
+  margin: 8px 0 0;
+  color: #DADADD;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
+
 .login-subtitle {
-  margin: 6px 0 0;
-  font-size: 0.95rem;
-  color: var(--teks-redup);
+  margin: 7px 0 0;
+  color: #A6A6AC;
+  font-size: 11px;
+  font-weight: 400;
 }
 
-/* ============ FORM ============ */
-.form-group { margin-bottom: 18px; }
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 0.88rem;
+/* =====================================
+   FORM LOGIN
+===================================== */
+
+.login-card .form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 11px;
+  flex: 1;
+  min-width: 0;
+}
+
+.login-card .form-group label {
+  margin-bottom: 6px;
+  color: #DADADD;
+  font-size: 10px;
   font-weight: 500;
-  color: var(--teks-redup);
 }
-.form-group input {
+
+.login-card .form-group input {
   width: 100%;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--garis);
-  background: #121215;
-  color: var(--teks);
-  font: 400 1rem var(--font-isi);
-}
-.form-group input::placeholder { color: #7a7576; }
-.form-group input:hover { border-color: #4a4a54; }
-.form-group input:focus {
+  min-height: 38px;
+  padding: 9px 11px;
+  background: #111114;
+  border: 1px solid #38383E;
+  border-radius: 9px;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 10px;
   outline: none;
-  border-color: var(--merah);
-  background: #17171b;
-  box-shadow: 0 0 0 4px rgba(229, 37, 41, 0.2);
-}
-.form-group input:-webkit-autofill {
-  -webkit-text-fill-color: var(--teks);
-  box-shadow: 0 0 0 100px #121215 inset;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.password-wrap { position: relative; }
-.password-wrap input { padding-right: 52px; }
-.toggle-eye {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  transform: translateY(-50%);
-  border: none;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--teks-redup);
-  cursor: pointer;
-}
-.toggle-eye svg { width: 20px; height: 20px; }
-.toggle-eye:hover { color: var(--merah-terang); background: rgba(229, 37, 41, 0.12); }
-.toggle-eye:focus-visible { outline: 2px solid var(--merah-terang); outline-offset: 1px; }
-
-.form-error {
-  margin: 4px 0 18px;
-  padding: 13px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(229, 37, 41, 0.6);
-  border-left-width: 4px;
-  background: rgba(229, 37, 41, 0.12);
-  color: #ff9a9d;
-  font-size: 0.92rem;
-  font-weight: 500;
+.login-card .form-group input::placeholder {
+  color: #77777F;
 }
 
-/* ============ TOMBOL & FOOTER ============ */
-.btn-login {
+.login-card .form-group input:focus {
+  border-color: #DC2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+}
+
+/* =====================================
+   PASSWORD DAN ICON MATA
+===================================== */
+
+.login-card .password-wrap {
   position: relative;
-  overflow: hidden;
-  width: 100%;
-  margin-top: 6px;
-  padding: 16px;
-  border: none;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--merah-terang), var(--merah-gelap));
-  color: #fff;
-  font: 800 1.08rem var(--font-judul);
-  cursor: pointer;
-  box-shadow: 0 12px 32px rgba(229, 37, 41, 0.45);
+  display: flex;
 }
-.btn-login:hover { box-shadow: 0 16px 42px rgba(229, 37, 41, 0.7); }
-.btn-login:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.login-card .password-wrap input {
+  padding-right: 40px;
+}
+
+.login-card .toggle-eye {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: none;
+  border: none;
+  color: #929297;
+  cursor: pointer;
+}
+
+.login-card .toggle-eye:hover {
+  color: #FFFFFF;
+}
+
+.login-card .toggle-eye svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* =====================================
+   PESAN ERROR
+===================================== */
+
+.login-card .form-error {
+  margin: 0 0 10px;
+  color: #F87171;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* =====================================
+   TOMBOL MASUK
+===================================== */
+
+.btn-login {
+  width: 100%;
+  margin-top: 3px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(
+    100deg,
+    #EF4444,
+    #DC2626 65%,
+    #B91C1C
+  );
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 5px 15px rgba(220, 38, 38, 0.25);
+  transition: background 0.2s, transform 0.2s;
+}
+
+.btn-login:hover {
+  background: linear-gradient(
+    100deg,
+    #F87171,
+    #DC2626
+  );
+  transform: translateY(-1px);
+}
+
+/* =====================================
+   FOOTER
+===================================== */
 
 .login-footer {
-  margin: 24px 0 0;
+  margin: 14px 0 0;
+  color: #A6A6AC;
+  font-size: 10px;
+  font-weight: 400;
   text-align: center;
-  color: var(--teks-redup);
-  font-size: 0.95rem;
 }
+
 .login-footer a {
-  margin-left: 2px;
-  color: var(--merah-terang);
+  color: #F04449;
   font-weight: 700;
   text-decoration: none;
-  border-bottom: 1px solid transparent;
 }
-.login-footer a:hover { border-bottom-color: var(--merah-terang); }
 
-/* ============ RESPONSIF ============ */
-@media (max-width: 500px) {
-  .login-card { padding: 32px 22px 28px; border-radius: 22px; }
-  .login-brand { font-size: 2.2rem; }
+.login-footer a:hover {
+  color: #FCA5A5;
+  text-decoration: underline;
+}
+
+/* =====================================
+   RESPONSIVE MOBILE
+===================================== */
+
+@media (max-width: 560px) {
+  .login-page {
+    padding: 20px 16px;
+  }
+
+  .login-card {
+    max-width: 350px;
+    padding: 22px 20px;
+    border-radius: 16px;
+  }
+
+  .login-brand {
+    font-size: 23px;
+  }
+
+  .login-logo {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+@media (max-width: 350px) {
+  .login-card {
+    padding: 20px 16px;
+  }
+
+  .login-subtitle {
+    font-size: 10px;
+  }
 }
