@@ -8,10 +8,15 @@ const MAKANAN_KEY = "surplus_makanan";
 
 // seberapa besar isi halaman diperbesar (1 = ukuran asli, 1.15 = 15% lebih besar)
 // kalau masih kurang pas, ganti angkanya: "1.1" (sedikit), "1.25" (besar)
+// catatan: navbar dan isi halaman memakai skala yang sama supaya tetap sejajar
 const SKALA_PENERIMA = "1.15";
 
+// ukuran form klaim dan daftar klaim (pop-up). 1 = ukuran asli, 0.9 = lebih kecil
+// kalau mau lebih kecil lagi: "0.8", kalau mau lebih besar: "1" atau "1.1"
+const SKALA_FORM = "0.9";
+
 // lebar minimal tiap kartu makanan. makin kecil angkanya, makin banyak kolom per baris
-// contoh: "300px" (lebih banyak kolom), "400px" (lebih sedikit kolom, kartu lebih besar)
+// contoh: "260px" (3 kolom seperti desain), "340px" (kartu lebih besar), "400px" (lebih besar lagi)
 const LEBAR_MIN_KARTU = "340px";
 
 const BANKS = ["BCA", "BNI", "BRI", "Mandiri"];
@@ -124,20 +129,16 @@ export default function Penerima() {
   const [pesanCek, setPesanCek] = useState("");
   const makananGratis = Number(makananDipilih?.harga) === 0;
 
-  // isi halaman dibuat selebar layar (menimpa batas lebar di Penerima.css)
-  const mainStyle = {
-    zoom: SKALA_PENERIMA,
-    maxWidth: "none",
-    width: "100%",
-    margin: 0,
-    padding: "28px 60px 40px",
-    boxSizing: "border-box",
-  };
-  // kartu makanan: jumlah kolom menyesuaikan lebar layar
+  // navbar dan isi halaman memakai skala yang sama (lebar dan jarak diatur di Penerima.css)
+  const skalaStyle = { zoom: SKALA_PENERIMA };
+
+  // form pop-up memakai skala sendiri supaya ukurannya bisa diatur terpisah
+  const formStyle = { zoom: SKALA_FORM };
+
+  // kartu makanan: jumlah kolom menyesuaikan lebar layar (jarak antar kartu ada di Penerima.css)
   const gridStyle = {
     display: "grid",
     gridTemplateColumns: `repeat(auto-fill, minmax(${LEBAR_MIN_KARTU}, 1fr))`,
-    gap: "24px",
   };
 
   useEffect(() => {
@@ -403,7 +404,7 @@ export default function Penerima() {
   };
   return (
     <div className="penerima-page">
-      <nav className="penerima-navbar">
+      <nav className="penerima-navbar" style={skalaStyle}>
         <Link to="/penerima" className="penerima-brand">
           <div className="brand-icon">
             <LogoMakanan />
@@ -426,13 +427,13 @@ export default function Penerima() {
           </button>
         </div>
       </nav>
-      <main className="penerima-content" style={mainStyle}>
+      <main className="penerima-content" style={skalaStyle}>
         <section className="welcome-banner">
           <div className="welcome-logo">
             <LogoBanner />
           </div>
           <div className="welcome-text">
-            <h1>Selamat Datang di Surplus!!</h1>
+            <h1>Selamat Datang di Surplus!</h1>
             <p>Cari Makanan Layak Konsumsi Hari Ini</p>
           </div>
         </section>
@@ -485,7 +486,11 @@ export default function Penerima() {
             makananTampil.map((item) => (
               <article className="food-card" key={item.id}>
                 <div className="food-image-wrapper">
-                  <span className="food-price">
+                  <span
+                    className={`food-price ${
+                      Number(item.harga) === 0 ? "gratis" : ""
+                    }`}
+                  >
                     {formatHarga(item.harga)}
                   </span>
                   {item.gambar && (
@@ -546,6 +551,7 @@ export default function Penerima() {
         >
           <section
             className="klaim-modal"
+            style={formStyle}
             role="dialog"
             aria-modal="true"
             aria-labelledby="judul-form-klaim"
@@ -781,6 +787,7 @@ export default function Penerima() {
         >
           <section
             className="daftar-klaim-modal"
+            style={formStyle}
             role="dialog"
             aria-modal="true"
             aria-labelledby="judul-daftar-klaim"

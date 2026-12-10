@@ -1,140 +1,207 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap");
 
-/* Penerima - Tema Surplus Merah Hitam */
+/* =====================================
+   HALAMAN PENERIMA - SURPLUS
+   Warna mengikuti Dashboard Mitra dan Admin
+===================================== */
+
 * {
   box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
 }
 
 .penerima-page {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #080809;
-  color: #FFFFFF;
-  font-family: Arial, Helvetica, sans-serif;
+  color: #F4F1F0;
+  font-family: "DM Sans", sans-serif;
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      rgba(163, 23, 27, 0.4),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 0% 90%,
+      rgba(163, 23, 27, 0.22),
+      transparent 40%
+    ),
+    #111113;
 }
 
-/* Navbar */
+/* =====================================
+   NAVBAR
+===================================== */
+
 .penerima-navbar {
-  min-height: 64px;
-  padding: 10px 20px;
+  height: 64px;
+  padding: 0 4%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  background: #101012;
-  border-bottom: 1px solid #29292C;
+  gap: 12px;
+  background: rgba(17, 17, 19, 0.85);
+  border-bottom: 1px solid rgba(163, 23, 27, 0.5);
 }
 
 .penerima-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   text-decoration: none;
 }
 
 .brand-icon {
-  width: 34px;
-  height: 34px;
-  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   border-radius: 8px;
-  background: #DC2626;
+  background: linear-gradient(135deg, #DC2626, #A3171B);
+  box-shadow: 0 2px 8px rgba(163, 23, 27, 0.4);
 }
 
 .brand-icon svg {
-  display: block;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
 }
 
-.penerima-brand span {
-  color: #DC2626;
-  font-size: 17px;
+.penerima-brand > span {
+  color: #F4F1F0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 
 .navbar-btn {
-  min-width: 94px;
-  padding: 8px 14px;
-  border: none;
-  border-radius: 7px;
-  background: #F5F5F5;
-  color: #16171B;
-  font-family: inherit;
-  font-size: 12px;
+  height: 30px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 20px;
+  background: #F4F1F0;
+  color: #1A1A1D;
+  font: 700 12px "DM Sans", sans-serif;
   text-decoration: none;
-  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
+  transition: filter 0.15s;
 }
 
 .navbar-btn:hover {
-  background: #DADADD;
+  filter: brightness(0.94);
 }
 
 .klaim-nav-btn {
-  min-width: 110px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #DC2626;
+  background: linear-gradient(100deg, #E52529, #A3171B);
   color: #FFFFFF;
+  box-shadow: 0 3px 12px rgba(163, 23, 27, 0.45);
 }
 
 .klaim-nav-btn:hover {
-  background: #B91C1C;
+  filter: brightness(1.1);
 }
 
+/* Simbol teks pada tombol "Klaim saya" tidak dipakai */
 .klaim-icon {
-  font-size: 16px;
+  display: none;
 }
 
-/* Konten */
+/* =====================================
+   KONTEN UTAMA
+===================================== */
+
 .penerima-content {
-  width: 100%;
-  max-width: 1250px;
-  margin: 0 auto;
-  padding: 22px 20px;
   flex: 1;
+  width: 100%;
+  padding: 22px 4% 32px;
 }
 
-/* Banner Selamat Datang */
+/* =====================================
+   BANNER SELAMAT DATANG
+===================================== */
+
 .welcome-banner {
-  min-height: 82px;
-  margin-bottom: 12px;
-  padding: 10px 12px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 96px;
+  padding: 14px 24px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
   background: linear-gradient(
     110deg,
-    #DC2626 0%,
-    #991B1B 38%,
-    #360D0F 68%,
-    #101012 100%
+    #E52529 0%,
+    #B71920 28%,
+    #681518 56%,
+    #2B1012 80%,
+    #111113 100%
   );
-  border: 1px solid #69191C;
-  box-shadow: 0 4px 16px rgba(220, 38, 38, 0.16);
+  border: 1px solid #7A1C21;
+  border-radius: 20px;
+  box-shadow:
+    0 0 38px rgba(220, 38, 38, 0.3),
+    0 8px 26px rgba(163, 23, 27, 0.25);
+}
+
+.welcome-banner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -65px;
+  right: 24%;
+  width: 75px;
+  height: 250px;
+  transform: rotate(18deg);
+  background: rgba(255, 255, 255, 0.035);
+  pointer-events: none;
+}
+
+.welcome-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -65px;
+  right: 19%;
+  width: 28px;
+  height: 250px;
+  transform: rotate(18deg);
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
 }
 
 .welcome-logo {
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 62px;
+  height: 62px;
+  flex: 0 0 62px;
+  margin: 4px;
   overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.8);
   border-radius: 50%;
+  background: #FFFFFF;
+  outline: 1.5px solid rgba(255, 255, 255, 0.45);
+  outline-offset: 3px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
 }
 
 .welcome-logo svg {
@@ -143,62 +210,66 @@
   height: 100%;
 }
 
-.welcome-text {
-  min-width: 0;
-}
-
-.welcome-banner h1 {
-  margin: 0 0 2px;
+.welcome-text h1 {
+  margin: 0;
   color: #FFFFFF;
-  font-size: 23px;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 30px;
+  line-height: 1.15;
   font-weight: 700;
 }
 
-.welcome-banner p {
-  margin: 0;
-  color: #F5DADA;
-  font-size: 14px;
-  font-weight: 600;
+.welcome-text p {
+  margin: 5px 0 0;
+  color: #F3DCDC;
+  font-size: 12px;
 }
 
-/* Pencarian dan Filter */
+/* =====================================
+   PENCARIAN DAN FILTER
+===================================== */
+
 .search-filter {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 15px;
-}
-
-.search-box {
-  min-width: 180px;
-  height: 38px;
-  padding: 0 10px;
+  margin: 14px 0 16px;
   display: flex;
   align-items: center;
   gap: 8px;
-  flex: 1.5;
+}
+
+.search-box {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   border: 1px solid #38383D;
-  border-radius: 10px;
-  background: #171719;
+  border-radius: 24px;
+  background: rgba(17, 17, 19, 0.9);
+  color: #A9A3A2;
+  transition: border-color 0.2s;
+}
+
+.search-box:focus-within {
+  border-color: #A3171B;
+  box-shadow: 0 0 0 3px rgba(163, 23, 27, 0.15);
 }
 
 .search-icon {
-  width: 21px;
-  height: 21px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
-  color: #DADADD;
 }
 
 .search-box input {
   width: 100%;
   min-width: 0;
-  padding: 0;
-  border: none;
-  outline: none;
+  border: 0;
+  outline: 0;
   background: transparent;
   color: #FFFFFF;
-  font-family: inherit;
-  font-size: 12px;
+  font: 12px "DM Sans", sans-serif;
 }
 
 .search-box input::placeholder {
@@ -207,244 +278,309 @@
 
 .filter-buttons {
   display: flex;
-  gap: 12px;
-  flex: 2;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .filter-btn {
-  min-width: 0;
-  padding: 10px 8px;
-  flex: 1;
+  height: 38px;
+  padding: 0 20px;
   border: 1px solid #38383D;
-  border-radius: 10px;
-  background: #202023;
-  color: #E1E1E3;
-  font-family: inherit;
-  font-size: 12px;
+  border-radius: 24px;
+  background: #19191C;
+  color: #D9D4D3;
+  font: 500 12px "DM Sans", sans-serif;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 0.2s, color 0.2s;
 }
 
-.filter-btn:hover,
-.filter-btn.filter-active {
-  background: #DC2626;
-  border-color: #DC2626;
+.filter-btn:hover {
+  background: #29292C;
   color: #FFFFFF;
 }
 
-/* Kartu Makanan */
+.filter-btn.filter-active {
+  border-color: #D42429;
+  background: linear-gradient(100deg, #E52529, #A3171B);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 3px 12px rgba(163, 23, 27, 0.4);
+}
+
+/* =====================================
+   KARTU MAKANAN
+   (jumlah kolom diatur dari LEBAR_MIN_KARTU di Penerima.jsx)
+===================================== */
+
 .food-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 16px;
 }
 
 .food-card {
-  min-width: 0;
   overflow: hidden;
-  border: 1px solid #303034;
-  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
   background: #19191C;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  border: 1px solid #2D2D33;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s, border-color 0.2s;
 }
 
+.food-card:hover {
+  transform: translateY(-2px);
+  border-color: #512024;
+}
+
+/* Area foto: tulisan "Foto makanan" tampil kalau belum ada gambar */
 .food-image-wrapper {
   position: relative;
-  height: 120px;
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  border-bottom: 1px solid #38383D;
-  background: linear-gradient(
-    120deg,
-    #541416,
-    #291012 65%,
-    #151517
-  );
+  height: 110px;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(163, 23, 27, 0.4),
+      rgba(17, 17, 19, 0.95)
+    ),
+    #1D1D20;
+}
+
+.food-image-wrapper::before {
+  content: "Foto makanan";
+  color: #7C7679;
+  font-size: 11px;
+}
+
+.food-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .food-price {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  max-width: 65%;
-  padding: 5px 9px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #DC2626;
+  z-index: 1;
+  top: 10px;
+  left: 10px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: linear-gradient(100deg, #E52529, #B71920);
   color: #FFFFFF;
-  font-size: 11px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-.food-image {
-  width: 58%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 5px;
+.food-price.gratis {
+  background: #F4F1F0;
+  color: #A3171B;
 }
 
 .food-details {
-  padding: 10px 12px 12px;
-  background: #19191C;
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .food-details h3 {
-  margin: 0 0 4px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  margin: 0;
   color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 600;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Simbol teks diganti titik merah */
+.detail-icon {
+  display: none;
 }
 
 .food-details p {
-  margin: 5px 0;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #C4C4C7;
-  font-size: 12px;
+  position: relative;
+  margin: 0 0 4px;
+  padding-left: 12px;
+  color: #C0B8B8;
+  font-size: 11px;
   line-height: 1.4;
 }
 
-.food-details .food-name {
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 600;
+.food-details p::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #DC2626;
 }
 
-.detail-icon {
-  flex-shrink: 0;
-  color: #DC2626;
+.food-details p.food-name {
+  margin: 4px 0 7px;
+  padding-left: 0;
+  color: #E4E0DF;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.food-details p.food-name::before {
+  display: none;
 }
 
 .claim-btn {
-  display: block;
-  width: 80%;
-  margin: 10px auto 0;
-  padding: 9px 8px;
-  border: none;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #EF4444, #B91C1C);
+  width: 100%;
+  height: 36px;
+  margin-top: auto;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(100deg, #F04449, #B71920 55%, #8F1217);
   color: #FFFFFF;
-  font-family: inherit;
-  font-size: 12px;
+  font: 700 12px "DM Sans", sans-serif;
   cursor: pointer;
+  box-shadow: 0 3px 10px rgba(163, 23, 27, 0.35);
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.food-details p:nth-last-of-type(1) {
+  margin-bottom: 11px;
 }
 
 .claim-btn:hover {
-  background: #991B1B;
+  filter: brightness(1.1);
+}
+
+.claim-btn:active {
+  transform: translateY(1px);
 }
 
 .claim-btn:disabled {
-  background: #444448;
-  color: #BDBDC1;
+  background: #2D2D33;
+  color: #929297;
+  box-shadow: none;
   cursor: not-allowed;
+  filter: none;
 }
 
 .empty-food {
   grid-column: 1 / -1;
-  padding: 30px;
-  color: #BDBDC1;
+  padding: 40px 12px;
+  border: 1px dashed #38383D;
+  border-radius: 14px;
+  color: #A9A3A2;
+  font-size: 13px;
   text-align: center;
 }
 
-/* Footer */
+/* =====================================
+   FOOTER
+===================================== */
+
 .penerima-footer {
-  padding: 18px 12px;
-  background: #101012;
-  border-top: 1px solid #29292C;
-  color: #929297;
+  padding: 16px 12px;
+  background: #111113;
+  border-top: 1px solid #2D2D33;
+  color: #A9A3A2;
   font-size: 12px;
   text-align: center;
 }
 
-/* Modal Klaim dan Riwayat */
+/* =====================================
+   MODAL (formulir klaim dan daftar klaim)
+===================================== */
+
 .klaim-overlay {
   position: fixed;
   inset: 0;
   z-index: 1000;
   padding: 20px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   overflow-y: auto;
-  background: rgba(0, 0, 0, .75);
+  background: rgba(0, 0, 0, 0.78);
 }
 
 .klaim-modal,
 .daftar-klaim-modal {
   position: relative;
   width: 100%;
-  max-height: calc(100vh - 40px);
-  padding: 28px 30px;
-  overflow-y: auto;
-  border-radius: 16px;
-  border: 1px solid #38383D;
-  background: #16171B;
-  color: #FFFFFF;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid #512024;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #242124, #171719);
+  color: #F4F1F0;
+  font-family: "DM Sans", sans-serif;
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
 }
 
 .klaim-modal {
-  max-width: 366px;
+  max-width: 460px;
 }
 
 .daftar-klaim-modal {
-  max-width: 520px;
+  max-width: 580px;
 }
 
 .modal-close {
   position: absolute;
-  top: 10px;
+  top: 12px;
   right: 14px;
-  width: 30px;
-  height: 30px;
-  border: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #38383D;
   border-radius: 50%;
-  background: transparent;
-  color: #DADADD;
-  font-size: 25px;
+  background: #29292C;
+  color: #FFFFFF;
+  font-size: 18px;
+  line-height: 1;
   cursor: pointer;
 }
 
 .modal-close:hover {
-  background: #29292C;
+  background: #A3171B;
 }
 
 .modal-price {
   display: inline-block;
-  margin-bottom: 14px;
-  padding: 8px 15px;
-  border-radius: 12px;
-  background: #DC2626;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: linear-gradient(100deg, #E52529, #B71920);
   color: #FFFFFF;
-  font-size: 12px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .klaim-modal h2 {
-  margin: 0 0 3px;
-  font-size: 18px;
+  margin: 10px 0 2px;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 20px;
 }
 
 .modal-restaurant {
-  margin: 0 0 26px;
-  color: #BDBDC1;
+  margin: 0 0 12px;
+  color: #A9A3A2;
   font-size: 12px;
 }
 
 .klaim-modal form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .klaim-modal label {
-  margin-top: 12px;
-  color: #FFFFFF;
+  margin-top: 6px;
+  color: #D9D4D3;
   font-size: 12px;
 }
 
@@ -452,87 +588,154 @@
 .klaim-modal select,
 .klaim-modal textarea {
   width: 100%;
-  min-height: 38px;
-  padding: 9px 12px;
-  border: 1px solid #393940;
-  border-radius: 9px;
+  padding: 10px 12px;
+  border: 1px solid #38383D;
+  border-radius: 10px;
   outline: none;
-  background: #29292C;
+  background: #111113;
   color: #FFFFFF;
-  font-family: inherit;
-  font-size: 12px;
+  font: 13px "DM Sans", sans-serif;
 }
 
 .klaim-modal textarea {
-  min-height: 80px;
-  line-height: 1.5;
   resize: vertical;
 }
 
 .klaim-modal input:focus,
 .klaim-modal select:focus,
 .klaim-modal textarea:focus {
-  border-color: #DC2626;
+  border-color: #A3171B;
 }
 
-.klaim-modal input::placeholder,
-.klaim-modal textarea::placeholder {
-  color: #929297;
+.klaim-modal input[type="file"] {
+  padding: 8px;
+  font-size: 12px;
+}
+
+.pembayaran-box {
+  margin-top: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid #38383D;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.pembayaran-box h3 {
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 14px;
+}
+
+.pembayaran-box p {
+  margin: 0;
+  color: #C0B8B8;
+  font-size: 12px;
+}
+
+.pembayaran-catatan {
+  color: #A9A3A2 !important;
+  font-size: 11px !important;
+}
+
+.pembayaran-error {
+  margin: 4px 0 0;
+  color: #F87171 !important;
+  font-size: 12px;
+}
+
+.qris-image {
+  display: block;
+  max-width: 200px;
+  margin: 6px auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.va-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #38383D;
+  border-radius: 10px;
+  background: #111113;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.va-display button {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border: 1px solid #A3171B;
+  border-radius: 16px;
+  background: transparent;
+  color: #F26B6B;
+  font: 700 11px "DM Sans", sans-serif;
+  cursor: pointer;
+}
+
+.va-display button:hover {
+  background: rgba(163, 23, 27, 0.25);
+}
+
+.bukti-preview {
+  max-width: 100%;
+  max-height: 180px;
+  border-radius: 10px;
+  object-fit: contain;
 }
 
 .konfirmasi-btn {
   width: 100%;
-  margin-top: 24px;
-  padding: 12px 14px;
-  border: none;
-  border-radius: 11px;
-  background: #DC2626;
+  height: 40px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #F04449, #B71920 55%, #8F1217);
   color: #FFFFFF;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font: 700 13px "DM Sans", sans-serif;
   cursor: pointer;
+  box-shadow: 0 3px 10px rgba(163, 23, 27, 0.35);
 }
 
 .konfirmasi-btn:hover {
-  background: #B91C1C;
+  filter: brightness(1.1);
 }
 
-/* Daftar Klaim */
+/* ---------- Daftar klaim ---------- */
+
 .daftar-klaim-title {
-  margin: 0 25px 18px 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 17px;
+  margin: 0 28px 12px 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 19px;
 }
 
 .daftar-klaim-icon {
-  width: 27px;
-  height: 27px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #BDBDC1;
-  border-radius: 5px;
-  font-size: 17px;
+  display: none;
 }
 
 .daftar-klaim-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  max-height: 55vh;
+  overflow-y: auto;
 }
 
 .daftar-klaim-card {
-  overflow: hidden;
-  border: 1px solid #38383D;
-  border-radius: 10px;
-  background: #252529;
+  padding: 14px;
+  border: 1px solid #2D2D33;
+  border-radius: 12px;
+  background: #19191C;
 }
 
 .daftar-klaim-header {
-  padding: 13px 14px 9px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -540,315 +743,124 @@
 }
 
 .daftar-klaim-header h3 {
-  margin: 0 0 5px;
-  font-size: 14px;
-  font-weight: 600;
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 15px;
 }
 
 .klaim-restoran {
-  margin: 0;
-  color: #D0D0D2;
-  font-size: 11px;
+  margin: 3px 0 0;
+  color: #A9A3A2;
+  font-size: 12px;
 }
 
 .klaim-status {
-  flex-shrink: 0;
-  padding: 7px 10px;
-  border-radius: 15px;
-  background: #444448;
-  color: #FFFFFF;
+  padding: 4px 11px;
+  border: 1px solid #8A6A12;
+  border-radius: 20px;
+  background: rgba(250, 204, 21, 0.1);
+  color: #FACC15;
   font-size: 10px;
-  text-align: center;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .daftar-klaim-info {
-  padding: 10px 14px;
   display: flex;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
-  border-top: 1px solid #45454A;
-  color: #E1E1E3;
+  gap: 4px 14px;
+  margin-top: 10px;
+  color: #E4E0DF;
   font-size: 11px;
 }
 
 .klaim-detail-tambahan {
-  padding: 0 14px 10px;
-  color: #BDBDC1;
-  font-size: 11px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #2D2D33;
 }
 
 .klaim-detail-tambahan p {
-  margin: 5px 0;
+  margin: 3px 0;
+  color: #C0B8B8;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 
+.lihat-bukti-link {
+  margin-top: 4px;
+  color: #F26B6B;
+  font-size: 11px;
+}
+
 .klaim-kosong {
-  padding: 25px 10px;
-  color: #D0D0D2;
+  padding: 24px 0 8px;
+  color: #A9A3A2;
   font-size: 13px;
   text-align: center;
 }
 
-.klaim-kosong .konfirmasi-btn {
-  max-width: 180px;
-  margin-top: 10px;
-}
-
 .tutup-daftar-btn {
   width: 100%;
-  margin-top: 15px;
-  padding: 10px;
-  border: 1px solid #45454A;
-  border-radius: 9px;
-  background: transparent;
+  height: 38px;
+  margin-top: 14px;
+  border: 1px solid #38383D;
+  border-radius: 10px;
+  background: #29292C;
   color: #FFFFFF;
+  font: 700 12px "DM Sans", sans-serif;
   cursor: pointer;
 }
 
 .tutup-daftar-btn:hover {
-  background: #29292C;
+  background: #38383D;
 }
 
-/* Pembayaran */
-.pembayaran-box {
-  margin-top: 18px;
-  padding: 16px;
-  border: 1px solid #393940;
-  border-radius: 10px;
-  background: #202023;
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 760px) {
+  .search-filter {
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    flex: 1 1 100%;
+  }
+
+  .filter-buttons {
+    width: 100%;
+    overflow-x: auto;
+  }
 }
 
-.pembayaran-box h3 {
-  margin: 0 0 10px;
-  color: #FFFFFF;
-  font-size: 18px;
-}
-
-.pembayaran-box > p {
-  color: #D0D0D4;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.pembayaran-box label {
-  display: block;
-  margin: 14px 0 8px;
-  color: #FFFFFF;
-  font-size: 14px;
-}
-
-.pembayaran-box input,
-.pembayaran-box select {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid #49494E;
-  border-radius: 8px;
-  background: #29292C;
-  color: #FFFFFF;
-  font: inherit;
-}
-
-.pembayaran-box input:focus,
-.pembayaran-box select:focus {
-  outline: 2px solid #DC2626;
-  outline-offset: 2px;
-}
-
-.pembayaran-box input[type="file"] {
-  height: auto;
-  padding: 12px;
-  font-size: 13px;
-}
-
-.va-display {
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border: 1px solid #49494E;
-  border-radius: 8px;
-  background: #16171B;
-}
-
-.va-display span {
-  color: #FFFFFF;
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-
-.va-display button {
-  flex-shrink: 0;
-  padding: 9px 12px;
-  border: none;
-  border-radius: 6px;
-  background: #DC2626;
-  color: #FFFFFF;
-  cursor: pointer;
-}
-
-.va-display button:hover {
-  background: #B91C1C;
-}
-
-.qris-image {
-  display: block;
-  width: min(220px, 100%);
-  max-height: 260px;
-  margin: 16px auto;
-  padding: 10px;
-  object-fit: contain;
-  background: #FFFFFF;
-  border-radius: 8px;
-}
-
-.bukti-preview {
-  display: block;
-  max-width: 100%;
-  max-height: 240px;
-  margin: 14px auto 0;
-  border-radius: 8px;
-  object-fit: contain;
-}
-
-.pembayaran-catatan {
-  color: #BDBDC2 !important;
-  font-size: 13px !important;
-  line-height: 1.5;
-}
-
-.pembayaran-error {
-  color: #FF7272 !important;
-  font-size: 13px !important;
-}
-
-.lihat-bukti-link {
-  display: inline-block;
-  margin-top: 8px;
-  color: #F87171;
-  text-decoration: underline;
-  overflow-wrap: anywhere;
-}
-
-.lihat-bukti-link:hover {
-  color: #FCA5A5;
-}
-
-.pembayaran-box + .konfirmasi-btn {
-  margin-top: 24px;
-}
-
-/* Responsive tablet */
-@media (max-width: 700px) {
+@media (max-width: 600px) {
   .penerima-navbar {
-    padding: 10px 12px;
+    padding: 0 12px;
   }
 
   .penerima-content {
-    padding: 16px 12px;
+    padding: 16px 12px 24px;
   }
 
-  .welcome-banner h1 {
-    font-size: 19px;
-  }
-
-  .welcome-banner p {
-    font-size: 12px;
-  }
-
-  .search-filter {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-  }
-
-  .search-box,
-  .filter-buttons {
-    width: 100%;
-    flex: auto;
-  }
-
-  .filter-buttons {
-    gap: 8px;
-  }
-
-  .food-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .welcome-banner {
+    padding: 12px 14px;
     gap: 12px;
-  }
-}
-
-/* Responsive pembayaran */
-@media (max-width: 520px) {
-  .pembayaran-box {
-    padding: 12px;
-  }
-
-  .qris-image {
-    width: min(190px, 100%);
-  }
-}
-
-/* Responsive HP */
-@media (max-width: 450px) {
-  .navbar-actions {
-    gap: 6px;
-  }
-
-  .navbar-btn {
-    min-width: 65px;
-    padding: 8px;
-    font-size: 11px;
-  }
-
-  .klaim-nav-btn {
-    min-width: 85px;
   }
 
   .welcome-logo {
-    width: 42px;
-    height: 42px;
+    width: 46px;
+    height: 46px;
+    flex-basis: 46px;
   }
 
-  .welcome-banner h1 {
-    font-size: 16px;
-  }
-
-  .welcome-banner p {
-    font-size: 11px;
-  }
-
-  .food-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .food-image-wrapper {
-    height: 110px;
-  }
-
-  .food-details h3,
-  .food-details .food-name {
-    font-size: 13px;
-  }
-
-  .food-details p {
-    font-size: 12px;
-  }
-
-  .klaim-overlay {
-    padding: 12px;
+  .welcome-text h1 {
+    font-size: 20px;
   }
 
   .klaim-modal,
   .daftar-klaim-modal {
-    max-height: calc(100vh - 24px);
-    padding: 24px 18px;
-  }
-
-  .daftar-klaim-header,
-  .daftar-klaim-info {
-    flex-direction: column;
+    padding: 18px;
   }
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import "./DataPenggunaAdmin.css"; // latar, font, dan navbar bersama
 import "./LaporanAdmin.css";
 import AdminProfile from "./AdminProfile";
 
@@ -31,22 +32,63 @@ function LogoSurplus() {
   );
 }
 
-function IkonExcel() {
+// Dokumen putih dengan tanda panah untuk banner Laporan
+function IkonLaporan() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5" />
-      <path d="M9.5 12.5l5 5M14.5 12.5l-5 5" />
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 2.5h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4A1.5 1.5 0 0 1 6.5 2.5z"
+        fill="currentColor"
+      />
+      <path
+        d="M9 14h6m-2.6-2.6L15 14l-2.6 2.6"
+        stroke="#B71920"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
+// Kotak putih bertanda X untuk tombol Excel
+function IkonExcel() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="3" fill="currentColor" />
+      <path
+        d="m8.5 8.5 7 7m0-7-7 7"
+        stroke="#1F7A45"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+// Dokumen merah untuk tombol PDF
 function IkonPDF() {
   return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 2.5h8l5 5V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20V4A1.5 1.5 0 0 1 6.5 2.5z"
+        fill="currentColor"
+      />
+      <path
+        d="M8.5 13.5h7M8.5 17h5"
+        stroke="#FFFFFF"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function IkonCari() {
+  return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5" />
-      <path d="M8.5 13h7M8.5 16.5h5" />
+      <circle cx="10.8" cy="10.8" r="6.8" />
+      <path d="m16 16 5 5" />
     </svg>
   );
 }
@@ -278,10 +320,7 @@ function LaporanAdmin() {
       <main className="laporan-main">
         <section className="laporan-heading">
           <div className="laporan-heading-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M5 2h9l6 6v14H5z" />
-              <path d="M14 2v6h6M3 13h12m-4-4 4 4-4 4" />
-            </svg>
+            <IkonLaporan />
           </div>
 
           <div className="laporan-heading-copy">
@@ -317,10 +356,7 @@ function LaporanAdmin() {
         <div className="laporan-toolbar">
           <label className="laporan-search">
             <span className="laporan-search-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <circle cx="10.8" cy="10.8" r="6.8" />
-                <path d="m16 16 5 5" />
-              </svg>
+              <IkonCari />
             </span>
 
             <input
@@ -358,7 +394,13 @@ function LaporanAdmin() {
                       <td>{item.penerima}</td>
                       <td>{item.namaMitra}</td>
                       <td>{item.makanan}</td>
-                      <td>{item.harga}</td>
+                      <td>
+                        {item.harga === "Gratis" ? (
+                          <span className="laporan-badge">Gratis</span>
+                        ) : (
+                          item.harga
+                        )}
+                      </td>
                       <td>{item.jumlah}</td>
                       <td>{item.ketersediaan}</td>
                       <td>{item.alamat}</td>
