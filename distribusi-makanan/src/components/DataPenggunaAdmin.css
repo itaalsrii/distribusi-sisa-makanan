@@ -666,3 +666,70 @@ html {
     padding: 18px;
   }
 }
+
+/* =====================================
+   KOTAK KONFIRMASI HAPUS
+===================================== */
+
+.users-modal.users-confirm {
+  max-width: 360px;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.users-confirm-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #A3171B;
+  border-radius: 50%;
+  background: rgba(163, 23, 27, 0.25);
+  color: #F87171;
+}
+
+.users-confirm-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.users-confirm h2 {
+  margin: 4px 0 0;
+}
+
+.users-confirm p {
+  margin: 0;
+  color: #C0B8B8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.users-confirm p strong {
+  color: #FFFFFF;
+}
+
+.users-confirm p.users-confirm-note {
+  color: #FACC15;
+  font-size: 12px;
+}
+
+.users-confirm-actions {
+  width: 100%;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.users-confirm-actions button {
+  flex: 1;
+}
+
+.users-modal-actions button.danger {
+  border-color: #851418;
+  background: linear-gradient(100deg, #D42429, #A3171B);
+}
+
+.users-modal-actions button.danger:hover {
+  filter: brightness(1.12);
+  background: linear-gradient(100deg, #D42429, #A3171B);
+}

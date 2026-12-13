@@ -140,6 +140,18 @@ function DashboardMakanan() {
   const [makanan, setMakanan] = useState(() => bacaMakanan());
   const [klaim, setKlaim] = useState(() => bacaKlaim());
   const [pencarian, setPencarian] = useState("");
+  const [pesan, setPesan] = useState("");
+
+  // Kotak konfirmasi hapus dan form edit (menggantikan confirm/prompt/alert bawaan browser)
+  const [hapusTarget, setHapusTarget] = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
+  const [formEdit, setFormEdit] = useState({
+    nama: "",
+    harga: "0",
+    jumlah: "0",
+    alamat: "",
+  });
+  const [galat, setGalat] = useState("");
 
   const location = useLocation();
 
@@ -203,61 +215,111 @@ function DashboardMakanan() {
     );
   }, [makanan, klaim, pencarian]);
 
-  // Menghapus makanan
-  const hapusMakanan = (id) => {
-    if (!window.confirm("Yakin ingin menghapus data makanan ini?")) {
-      return;
-    }
+  // Tombol Esc menutup kotak konfirmasi hapus atau form edit
+  useEffect(() => {
+    if (!hapusTarget && !editTarget) return undefined;
 
-    const daftarAsli = JSON.parse(localStorage.getItem(MAKANAN_KEY) || "[]");
+    const tutupDenganEsc = (event) => {
+      if (event.key === "Escape") {
+        setHapusTarget(null);
+        setEditTarget(null);
+      }
+    };
 
-    const daftarBaru = daftarAsli.filter(
-      (item, index) => String(item.id ?? `makanan-${index}`) !== String(id)
-    );
+    window.addEventListener("keydown", tutupDenganEsc);
 
-    simpanMakanan(daftarBaru);
+    return () => window.removeEventListener("keydown", tutupDenganEsc);
+  }, [hapusTarget, editTarget]);
+
+  // Klik tombol Hapus: tampilkan kotak konfirmasi sendiri
+  // (bukan window.confirm yang menampilkan tulisan "localhost")
+  const bukaHapus = (item) => {
+    setHapusTarget(item);
   };
 
-  // Mengedit data makanan yang disediakan Mitra
-  const editMakanan = (item) => {
-    const nama = window.prompt("Nama makanan:", item.nama);
+  // Dijalankan ketika admin menekan "Hapus" di kotak konfirmasi
+  const konfirmasiHapus = () => {
+    if (!hapusTarget) return;
 
-    if (nama === null || !nama.trim()) return;
+    try {
+      const daftarAsli = JSON.parse(
+        localStorage.getItem(MAKANAN_KEY) || "[]"
+      );
 
-    const harga = window.prompt(
-      "Harga makanan (isi 0 jika gratis):",
-      String(item.harga === "Gratis" ? 0 : item.harga).replace(/^Rp\s*/i, "")
-    );
+      const daftarBaru = daftarAsli.filter(
+        (item, index) =>
+          String(item.id ?? `makanan-${index}`) !== String(hapusTarget.id)
+      );
 
-    if (harga === null || !harga.trim()) return;
+      simpanMakanan(daftarBaru);
+      setPesan("Data makanan berhasil dihapus.");
+    } catch (error) {
+      console.error("Gagal menghapus data makanan:", error);
+      setPesan("Gagal menghapus data makanan.");
+    }
 
-    const jumlahInput = window.prompt(
-      "Jumlah makanan yang disediakan Mitra (porsi):",
-      String(item.jumlah)
-    );
+    setHapusTarget(null);
+  };
 
-    if (jumlahInput === null || !jumlahInput.trim()) return;
+  // Klik tombol Edit: buka form edit sendiri (bukan window.prompt)
+  const bukaEdit = (item) => {
+    const hargaAwal =
+      formatHarga(item.harga) === "Gratis"
+        ? "0"
+        : String(item.harga).replace(/\D/g, "");
 
-    const jumlah = Number(jumlahInput);
+    setEditTarget(item);
+    setFormEdit({
+      nama: item.nama === "-" ? "" : item.nama,
+      harga: hargaAwal || "0",
+      jumlah: String(item.jumlah),
+      alamat: item.alamat === "-" ? "" : item.alamat,
+    });
+    setGalat("");
+    setPesan("");
+  };
 
-    if (!Number.isFinite(jumlah) || jumlah < 0) {
-      alert("Jumlah makanan harus berupa angka 0 atau lebih.");
+  // Menyimpan perubahan data makanan yang disediakan Mitra
+  const simpanEdit = (event) => {
+    event.preventDefault();
+
+    const nama = formEdit.nama.trim();
+    const alamat = formEdit.alamat.trim();
+    const harga = Number(formEdit.harga);
+    const jumlah = Number(formEdit.jumlah);
+
+    if (!nama || !alamat) {
+      setGalat("Nama makanan dan alamat wajib diisi.");
       return;
     }
 
-    const alamat = window.prompt("Alamat:", item.alamat);
+    if (
+      String(formEdit.harga).trim() === "" ||
+      !Number.isFinite(harga) ||
+      harga < 0
+    ) {
+      setGalat("Harga harus berupa angka 0 atau lebih (isi 0 jika gratis).");
+      return;
+    }
 
-    if (alamat === null || !alamat.trim()) return;
+    if (
+      String(formEdit.jumlah).trim() === "" ||
+      !Number.isFinite(jumlah) ||
+      jumlah < 0
+    ) {
+      setGalat("Jumlah makanan harus berupa angka 0 atau lebih.");
+      return;
+    }
 
     const daftarAsli = JSON.parse(localStorage.getItem(MAKANAN_KEY) || "[]");
 
     const indexMakanan = daftarAsli.findIndex(
       (data, index) =>
-        String(data.id ?? `makanan-${index}`) === String(item.id)
+        String(data.id ?? `makanan-${index}`) === String(editTarget.id)
     );
 
     if (indexMakanan === -1) {
-      alert("Data makanan tidak ditemukan.");
+      setGalat("Data makanan tidak ditemukan.");
       setMakanan(bacaMakanan());
       return;
     }
@@ -266,15 +328,17 @@ function DashboardMakanan() {
 
     daftarAsli[indexMakanan] = {
       ...dataLama,
-      makanan: nama.trim(),
-      nama: nama.trim(),
-      harga: Number(harga) === 0 ? 0 : Number(harga),
+      makanan: nama,
+      nama,
+      harga,
       porsi: jumlah,
       jumlah,
-      alamat: alamat.trim(),
+      alamat,
     };
 
     simpanMakanan(daftarAsli);
+    setEditTarget(null);
+    setPesan("Data makanan berhasil diperbarui.");
   };
 
   const menu = [
@@ -339,6 +403,12 @@ function DashboardMakanan() {
           </label>
         </div>
 
+        {pesan && (
+          <p className="makanan-message" role="status">
+            {pesan}
+          </p>
+        )}
+
         <section
           className="makanan-table-panel"
           aria-label="Tabel data makanan"
@@ -390,7 +460,7 @@ function DashboardMakanan() {
                             <button
                               type="button"
                               className="makanan-action-btn edit"
-                              onClick={() => editMakanan(item)}
+                              onClick={() => bukaEdit(item)}
                               aria-label={`Edit ${item.nama}`}
                             >
                               <IkonEdit />
@@ -400,7 +470,7 @@ function DashboardMakanan() {
                             <button
                               type="button"
                               className="makanan-action-btn hapus"
-                              onClick={() => hapusMakanan(item.id)}
+                              onClick={() => bukaHapus(item)}
                               aria-label={`Hapus ${item.nama}`}
                             >
                               <IkonHapus />
@@ -425,6 +495,122 @@ function DashboardMakanan() {
           </div>
         </section>
       </main>
+
+      {editTarget && (
+        <div className="users-modal-backdrop">
+          <form className="users-modal" onSubmit={simpanEdit}>
+            <h2>Edit Data Makanan</h2>
+            <p className="makanan-form-sub">{editTarget.mitra}</p>
+
+            <label>
+              Nama makanan
+              <input
+                value={formEdit.nama}
+                onChange={(e) =>
+                  setFormEdit({ ...formEdit, nama: e.target.value })
+                }
+                required
+              />
+            </label>
+
+            <label>
+              Harga (isi 0 jika gratis)
+              <input
+                type="number"
+                min="0"
+                value={formEdit.harga}
+                onChange={(e) =>
+                  setFormEdit({ ...formEdit, harga: e.target.value })
+                }
+                required
+              />
+            </label>
+
+            <label>
+              Jumlah makanan yang disediakan Mitra (porsi)
+              <input
+                type="number"
+                min="0"
+                value={formEdit.jumlah}
+                onChange={(e) =>
+                  setFormEdit({ ...formEdit, jumlah: e.target.value })
+                }
+                required
+              />
+            </label>
+
+            <label>
+              Alamat
+              <input
+                value={formEdit.alamat}
+                onChange={(e) =>
+                  setFormEdit({ ...formEdit, alamat: e.target.value })
+                }
+                required
+              />
+            </label>
+
+            {galat && (
+              <p className="makanan-form-error" role="alert">
+                {galat}
+              </p>
+            )}
+
+            <div className="users-modal-actions">
+              <button type="button" onClick={() => setEditTarget(null)}>
+                Batal
+              </button>
+              <button type="submit">Simpan</button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {hapusTarget && (
+        <div
+          className="users-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setHapusTarget(null);
+          }}
+        >
+          <div
+            className="users-modal users-confirm"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="judul-hapus-makanan"
+            aria-describedby="isi-hapus-makanan"
+          >
+            <div className="users-confirm-icon" aria-hidden="true">
+              <IkonHapus />
+            </div>
+
+            <h2 id="judul-hapus-makanan">Hapus data makanan?</h2>
+
+            <p id="isi-hapus-makanan">
+              Apakah kamu yakin ingin menghapus{" "}
+              <strong>{hapusTarget.nama}</strong>
+              {hapusTarget.mitra !== "-" && (
+                <> dari {hapusTarget.mitra}</>
+              )}
+              ?
+            </p>
+
+            <div className="users-modal-actions users-confirm-actions">
+              <button type="button" onClick={() => setHapusTarget(null)}>
+                Batal
+              </button>
+              <button
+                type="button"
+                className="danger"
+                onClick={konfirmasiHapus}
+                autoFocus
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="makanan-footer">
         © 2026 Surplus - Platform Distribusi Makanan Berlebih.

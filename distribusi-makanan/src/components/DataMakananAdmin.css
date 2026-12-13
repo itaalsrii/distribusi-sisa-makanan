@@ -407,3 +407,35 @@
     font-size: 11px;
   }
 }
+
+/* =====================================
+   PESAN, FORM EDIT, DAN KONFIRMASI HAPUS
+   (kotak dialog memakai gaya users-modal dari DataPenggunaAdmin.css)
+===================================== */
+
+.makanan-message {
+  margin: 0 0 12px;
+  color: #55C98A;
+  font-size: 12px;
+}
+
+.makanan-form-sub {
+  margin: -6px 0 2px;
+  color: #A9A3A2;
+  font-size: 12px;
+}
+
+.makanan-form-error {
+  margin: 0;
+  color: #F87171;
+  font-size: 12px;
+}
+
+/* Ikon pada kotak konfirmasi memakai garis (bukan isian) */
+.users-confirm-icon svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

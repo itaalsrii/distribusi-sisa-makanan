@@ -162,6 +162,9 @@ function DataPengguna() {
   const [formEdit, setFormEdit] = useState({});
   const [pesan, setPesan] = useState("");
 
+  // Pengguna yang sedang menunggu konfirmasi hapus (null = tidak ada)
+  const [hapusTarget, setHapusTarget] = useState(null);
+
   const location = useLocation();
 
   const menu = [
@@ -190,6 +193,19 @@ function DataPengguna() {
       );
     };
   }, []);
+
+  // Tombol Esc menutup kotak konfirmasi hapus
+  useEffect(() => {
+    if (!hapusTarget) return undefined;
+
+    const tutupDenganEsc = (event) => {
+      if (event.key === "Escape") setHapusTarget(null);
+    };
+
+    window.addEventListener("keydown", tutupDenganEsc);
+
+    return () => window.removeEventListener("keydown", tutupDenganEsc);
+  }, [hapusTarget]);
 
   const hasilPencarian = pengguna.filter((item) =>
     `${item.nama} ${item.email} ${item.kontak} ${item.peran} ${item.status}`
@@ -297,12 +313,17 @@ function DataPengguna() {
     setPesan("Data pengguna berhasil diperbarui.");
   };
 
+  // Klik tombol hapus: tampilkan kotak konfirmasi sendiri
+  // (bukan window.confirm yang menampilkan tulisan "localhost")
   const hapusPengguna = (item) => {
-    const yakin = window.confirm(
-      `Apakah kamu yakin ingin menghapus ${item.nama}?`
-    );
+    setHapusTarget(item);
+  };
 
-    if (!yakin) return;
+  // Dijalankan ketika admin menekan "Hapus" di kotak konfirmasi
+  const konfirmasiHapus = () => {
+    const item = hapusTarget;
+
+    if (!item) return;
 
     try {
       if (item.sumber === "akun") {
@@ -350,6 +371,8 @@ function DataPengguna() {
       console.error("Gagal menghapus data pengguna:", error);
       setPesan("Gagal menghapus data pengguna.");
     }
+
+    setHapusTarget(null);
   };
 
   return (
@@ -566,6 +589,54 @@ function DataPengguna() {
               <button type="submit">Simpan</button>
             </div>
           </form>
+        </div>
+      )}
+
+      {hapusTarget && (
+        <div
+          className="users-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setHapusTarget(null);
+          }}
+        >
+          <div
+            className="users-modal users-confirm"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="judul-hapus-pengguna"
+            aria-describedby="isi-hapus-pengguna"
+          >
+            <div className="users-confirm-icon" aria-hidden="true">
+              <DeleteIcon />
+            </div>
+
+            <h2 id="judul-hapus-pengguna">Hapus pengguna?</h2>
+
+            <p id="isi-hapus-pengguna">
+              Apakah kamu yakin ingin menghapus{" "}
+              <strong>{hapusTarget.nama}</strong>?
+            </p>
+
+            {hapusTarget.sumber === "klaim" && (
+              <p className="users-confirm-note">
+                Semua riwayat klaim dengan nomor yang sama ikut terhapus.
+              </p>
+            )}
+
+            <div className="users-modal-actions users-confirm-actions">
+              <button type="button" onClick={() => setHapusTarget(null)}>
+                Batal
+              </button>
+              <button
+                type="button"
+                className="danger"
+                onClick={konfirmasiHapus}
+                autoFocus
+              >
+                Hapus
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
