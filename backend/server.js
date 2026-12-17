@@ -162,6 +162,49 @@ app.post('/api/register', async (req, res) => {
   }
 });
 
+// Login Admin dan Mitra menggunakan username atau email
+app.post('/api/login', (req, res) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res.status(400).json({ message: 'Username dan kata sandi wajib diisi' });
+  }
+
+  const identitas = String(username).trim();
+  const sql = `SELECT id, nama_usaha, nama_pemilik, username, email,
+                      no_hp, alamat, password, role, created_at
+               FROM users
+               WHERE username = ? OR email = ?
+               LIMIT 1`;
+
+  db.query(sql, [identitas, identitas], async (err, results) => {
+    if (err) {
+      console.error('Gagal mencari akun untuk login:', err);
+      return res.status(500).json({ message: 'Terjadi kesalahan server' });
+    }
+
+    if (results.length === 0) {
+      return res.status(401).json({ message: 'Username/email atau kata sandi salah' });
+    }
+
+    const user = results[0];
+
+    try {
+      const cocok = await bcrypt.compare(password, user.password);
+      if (!cocok) {
+        return res.status(401).json({ message: 'Username/email atau kata sandi salah' });
+      }
+
+      // Jangan pernah mengirim hash password ke frontend.
+      const { password: passwordHash, ...dataUser } = user;
+      return res.json({ message: 'Login berhasil', user: dataUser });
+    } catch (error) {
+      console.error('Gagal memeriksa kata sandi:', error);
+      return res.status(500).json({ message: 'Terjadi kesalahan server' });
+    }
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server jalan di http://localhost:${PORT}`);
 });

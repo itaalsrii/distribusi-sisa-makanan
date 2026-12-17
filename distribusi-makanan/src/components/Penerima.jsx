@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import "./Penerima.css";
 
 const CLAIMS_KEY = "surplus_klaim";
+const ACCOUNTS_KEY = "surplus_accounts";
 
 const MAKANAN_KEY = "surplus_makanan";
 
@@ -25,6 +26,15 @@ const METODE_PENGAMBILAN = ["Ambil sendiri", "GoSend"];
 
 const METODE_PEMBAYARAN = ["QRIS", "Virtual Account"];
 
+// Pilihan kategori disamakan PERSIS dengan KatalogMakanan.jsx milik Mitra.
+const KATEGORI_MAKANAN = [
+  "Makanan Berat",
+  "Makanan Ringan",
+  "Roti & Kue",
+  "Minuman",
+  "Lainnya",
+];
+
 const bacaData = (key) => {
   try {
     const data = JSON.parse(localStorage.getItem(key) || "[]");
@@ -44,6 +54,47 @@ const bacaMakananMitra = () =>
     ...m,
     batas: m.jam || m.batas,
   }));
+
+// Ambil nama Mitra berdasarkan mitraId dari akun yang terdaftar.
+// Jika data akun tidak ditemukan, gunakan nama Mitra/usaha yang tersimpan
+// langsung pada data makanan sebagai fallback.
+const ambilNamaMitra = (item) => {
+  const akunMitra = bacaData(ACCOUNTS_KEY).find((akun) => {
+    const idMitra = item.mitraId || item.idMitra || item.mitra?.id;
+    if (!idMitra) return false;
+
+    return [akun.id, akun.userId, akun.email].some(
+      (nilai) => nilai && String(nilai) === String(idMitra)
+    );
+  });
+
+  const namaDariAkun =
+    akunMitra?.namaPemilik ||
+    akunMitra?.namaUsaha ||
+    akunMitra?.namaRestoran ||
+    akunMitra?.nama;
+
+  const namaDariMakanan =
+    item.namaMitra ||
+    item.mitraNama ||
+    item.namaPemilik ||
+    item.pemilik ||
+    item.namaUsaha ||
+    item.namaRestoran ||
+    (typeof item.mitra === "string" ? item.mitra : item.mitra?.nama) ||
+    item.restoran;
+
+  return (
+    namaDariAkun ||
+    namaDariMakanan ||
+    "Informasi Mitra belum tersedia"
+  );
+};
+
+// Kategori disimpan Mitra pada properti `kategori`.
+// Gunakan properti yang sama agar nama kategori tidak berubah di Penerima.
+const ambilKategoriMakanan = (item) =>
+  String(item?.kategori ?? "").trim();
 
 const formatHarga = (harga) =>
   Number(harga) === 0
@@ -106,6 +157,8 @@ function Field({ label, htmlFor, children }) {
 export default function Penerima() {
   const [cari, setCari] = useState("");
   const [filter, setFilter] = useState("Semua");
+  const [kategoriFilter, setKategoriFilter] = useState("Semua kategori");
+  const [detailMakanan, setDetailMakanan] = useState(null);
   const [daftarKlaim, setDaftarKlaim] = useState(() =>
     bacaData(CLAIMS_KEY)
   );
@@ -167,12 +220,17 @@ export default function Penerima() {
     const kata = cari.toLowerCase();
     const cocokCari =
       (item.restoran || "").toLowerCase().includes(kata) ||
-      (item.makanan || "").toLowerCase().includes(kata);
+      (item.makanan || "").toLowerCase().includes(kata) ||
+      ambilNamaMitra(item).toLowerCase().includes(kata);
     const cocokFilter =
       filter === "Semua" ||
       (filter === "Gratis" && Number(item.harga) === 0) ||
       (filter === "Berbayar" && Number(item.harga) > 0);
-    return cocokCari && cocokFilter && sisaPorsi(item) > 0;
+    const cocokKategori =
+      kategoriFilter === "Semua kategori" ||
+      ambilKategoriMakanan(item).toLocaleLowerCase("id-ID") ===
+        kategoriFilter.toLocaleLowerCase("id-ID");
+    return cocokCari && cocokFilter && cocokKategori && sisaPorsi(item) > 0;
   });
   // klaim yang ditampilkan di "Klaim saya": hanya yang nomor WA-nya sama dengan nomor yang dicek
   const klaimSaya = nomorAktif
@@ -307,6 +365,7 @@ export default function Penerima() {
         mitraId: makananDipilih.mitraId || null,
         restoran: makananDipilih.restoran,
         makanan: makananDipilih.makanan,
+        kategori: ambilKategoriMakanan(makananDipilih),
         harga: makananDipilih.harga,
         alamat: makananDipilih.alamat,
         nama: namaLengkap.trim(),
@@ -461,10 +520,25 @@ export default function Penerima() {
             </svg>
             <input
               type="text"
-              placeholder="Cari nama makanan dan restoran"
+              placeholder="Cari nama makanan, restoran, atau Mitra"
               value={cari}
               onChange={(e) => setCari(e.target.value)}
             />
+          </div>
+          <div className="category-filter">
+            <select
+              className="category-select"
+              value={kategoriFilter}
+              onChange={(e) => setKategoriFilter(e.target.value)}
+              aria-label="Filter kategori makanan"
+            >
+              <option value="Semua kategori">Semua kategori</option>
+              {KATEGORI_MAKANAN.map((kategori) => (
+                <option key={kategori} value={kategori}>
+                  {kategori}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="filter-buttons">
             {["Semua", "Gratis", "Berbayar"].map((item) => (
@@ -504,21 +578,40 @@ export default function Penerima() {
                 <div className="food-details">
                   <h3>
                     <span className="detail-icon">♧</span>
-                    {item.restoran}
+                    {item.restoran || item.namaUsaha || "Mitra Surplus"}
                   </h3>
+
                   <p className="food-name">{item.makanan}</p>
+
+                  <p className="food-mitra">
+                    Nama Mitra: {ambilNamaMitra(item)}
+                  </p>
+
                   <p>
                     <span className="detail-icon">▣</span>
                     Sisa: {sisaPorsi(item)} porsi
                   </p>
+
                   <p>
                     <span className="detail-icon">◷</span>
-                    Batas ambil hari ini, {item.batas}
+                    Batas pengambilan: {item.batas || item.jam || "Belum ditentukan"}
                   </p>
+
                   <p>
                     <span className="detail-icon">⌖</span>
-                    {item.alamat}
+                    {item.alamat || "Alamat belum tersedia"}
                   </p>
+
+                  <p className="food-category">Kategori: {ambilKategoriMakanan(item) || "Belum dikategorikan"}</p>
+
+                  <button
+                    type="button"
+                    className="detail-food-btn"
+                    onClick={() => setDetailMakanan(item)}
+                  >
+                    Lihat detail makanan
+                  </button>
+
                   <button
                     type="button"
                     className="claim-btn"
@@ -542,6 +635,80 @@ export default function Penerima() {
       <footer className="penerima-footer">
         © 2026 Surplus - Platform Distribusi Makanan Berlebih.
       </footer>
+
+      {/* Modal detail makanan dibuka melalui tombol "Lihat detail makanan" pada kartu. */}
+      {detailMakanan && (
+        <div
+          className="klaim-overlay detail-food-overlay"
+          onClick={(e) => tutupJikaLatar(e, () => setDetailMakanan(null))}
+        >
+          <section
+            className="detail-food-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="judul-detail-makanan"
+          >
+            <button
+              type="button"
+              className="modal-close"
+              onClick={() => setDetailMakanan(null)}
+              aria-label="Tutup detail makanan"
+            >
+              &times;
+            </button>
+
+            <div className="detail-food-image">
+              {detailMakanan.gambar ? (
+                <img src={detailMakanan.gambar} alt={detailMakanan.makanan || "Foto makanan"} />
+              ) : (
+                <span>Foto makanan belum tersedia</span>
+              )}
+            </div>
+
+            <div className="detail-food-heading">
+              <span className={`detail-food-price ${Number(detailMakanan.harga) === 0 ? "gratis" : ""}`}>
+                {formatHarga(detailMakanan.harga)}
+              </span>
+              <span className="detail-food-category">
+                {ambilKategoriMakanan(detailMakanan) || "Belum dikategorikan"}
+              </span>
+            </div>
+
+            <h2 id="judul-detail-makanan">
+              {detailMakanan.makanan || detailMakanan.nama || "Nama makanan belum tersedia"}
+            </h2>
+
+            <p className="detail-food-merchant">
+              Nama Mitra: <strong>{ambilNamaMitra(detailMakanan)}</strong>
+            </p>
+            <p className="detail-food-restaurant">
+              Nama restoran/usaha: {detailMakanan.restoran || detailMakanan.namaUsaha || detailMakanan.namaRestoran || "-"}
+            </p>
+
+            <div className="detail-food-info">
+              <div><span>Deskripsi</span><p>{detailMakanan.deskripsi || detailMakanan.keterangan || detailMakanan.detail || "Belum ada deskripsi makanan."}</p></div>
+              <div><span>Stok tersedia</span><p>{sisaPorsi(detailMakanan)} porsi</p></div>
+              <div><span>Jumlah awal</span><p>{Number(detailMakanan.porsi ?? detailMakanan.jumlah ?? 0)} porsi</p></div>
+              <div><span>Batas pengambilan</span><p>{detailMakanan.batas || detailMakanan.jam || "Belum ditentukan"}</p></div>
+              <div><span>Alamat Mitra</span><p>{detailMakanan.alamat || "Alamat belum tersedia"}</p></div>
+            </div>
+
+            <button
+              type="button"
+              className="detail-food-claim-btn"
+              disabled={sisaPorsi(detailMakanan) <= 0}
+              onClick={() => {
+                const item = detailMakanan;
+                setDetailMakanan(null);
+                klaimMakanan(item);
+              }}
+            >
+              {sisaPorsi(detailMakanan) <= 0 ? "Stok habis" : "Klaim makanan ini"}
+            </button>
+          </section>
+        </div>
+      )}
+
       {modalKlaimTerbuka && makananDipilih && (
         <div
           className="klaim-overlay"
@@ -569,7 +736,10 @@ export default function Penerima() {
             </span>
             <h2 id="judul-form-klaim">{makananDipilih.makanan}</h2>
             <p className="modal-restaurant">
-              Donatur: {makananDipilih.restoran}
+              Mitra: {ambilNamaMitra(makananDipilih)}
+              {makananDipilih.restoran
+                ? ` · ${makananDipilih.restoran}`
+                : ""}
             </p>
             <form onSubmit={konfirmasiKlaim}>
               <Field
