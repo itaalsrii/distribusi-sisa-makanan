@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './KatalogMakanan.css';
 
+const API_MAKANAN = 'http://localhost:3000/api/makanan';
 const KEY_MAKANAN = 'surplus_makanan';
 const KEY_KLAIM = 'surplus_klaim';
 const KEY_PEMBAYARAN = 'surplus_pembayaran';
@@ -39,6 +40,53 @@ const hitungTerklaim = (klaim, idMakanan) =>
     .filter((k) => k.idMakanan === idMakanan && k.status !== 'Ditolak')
     .reduce((total, k) => total + Number(k.jumlah || 0), 0);
 
+// ubah bentuk data database jadi bentuk yang dipakai tampilan
+const dariDatabase = (row) => {
+  const jam = row.jam ? String(row.jam).slice(0, 5) : '';
+  return {
+    id: row.id,
+    restoran: row.nama_usaha,
+    makanan: row.nama_makanan,
+    kategori: row.kategori || OPSI_KATEGORI[0],
+    porsi: Number(row.jumlah),
+    jam,
+    batas: jam ? `Hari ini, ${jam} WIB` : '-',
+    alamat: row.lokasi || '',
+    deskripsi: row.deskripsi || '',
+    harga: Number(row.harga || 0),
+    gambar: row.gambar || null
+  };
+};
+
+// salinan ke localStorage, supaya Beranda dan halaman Penerima tetap bisa membaca
+function salinKeStorage(namaMitra, daftar) {
+  try {
+    const lama = bacaList(KEY_MAKANAN);
+    // cadangkan data lama sekali saja
+    if (!localStorage.getItem('surplus_makanan_backup')) {
+      localStorage.setItem('surplus_makanan_backup', JSON.stringify(lama));
+    }
+    const mitraLain = lama.filter((m) => !samaNama(m.restoran, namaMitra));
+    localStorage.setItem(KEY_MAKANAN, JSON.stringify([...mitraLain, ...[...daftar].reverse()]));
+    window.dispatchEvent(new Event('surplus-makanan-updated'));
+  } catch {
+    console.warn('Salinan ke localStorage gagal, penyimpanan browser penuh.');
+  }
+}
+
+// kirim permintaan ke backend
+async function panggilApi(url, opsi) {
+  const res = await fetch(url, opsi);
+  const hasil = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(hasil.message || 'Terjadi kesalahan pada server.');
+  }
+  return hasil;
+}
+
+const pesanError = (err) =>
+  err instanceof TypeError ? 'Tidak bisa terhubung ke server. Pastikan backend jalan.' : err.message;
+
 const formAwal = {
   makanan: '',
   kategori: OPSI_KATEGORI[0],
@@ -64,7 +112,7 @@ function IkonMakanan() {
 }
 
 export default function KatalogMakanan({ namaMitra }) {
-  const [semuaMakanan, setSemuaMakanan] = useState(() => bacaList(KEY_MAKANAN));
+  const [makananMitra, setMakananMitra] = useState([]);
   const [semuaKlaim, setSemuaKlaim] = useState(() => bacaList(KEY_KLAIM));
   const [modal, setModal] = useState(null); // null | 'form' | 'hapus' | 'bayar'
   const [editId, setEditId] = useState(null);
@@ -73,18 +121,34 @@ export default function KatalogMakanan({ namaMitra }) {
   const [gambar, setGambar] = useState(null);
   const [inputKey, setInputKey] = useState(0);
   const [error, setError] = useState('');
+  const [errorMuat, setErrorMuat] = useState('');
+  const [menyimpan, setMenyimpan] = useState(false);
 
   const [vaForm, setVaForm] = useState(vaAwal);
   const [qris, setQris] = useState(null);
   const [qrisInputKey, setQrisInputKey] = useState(0);
   const [errorBayar, setErrorBayar] = useState('');
 
+  // ambil makanan milik Mitra ini dari database
+  const muatMakanan = async () => {
+    try {
+      const rows = await panggilApi(`${API_MAKANAN}?nama_usaha=${encodeURIComponent(namaMitra)}`);
+      const daftar = rows.map(dariDatabase);
+      setMakananMitra(daftar);
+      setErrorMuat('');
+      salinKeStorage(namaMitra, daftar);
+    } catch (err) {
+      setErrorMuat(pesanError(err));
+    }
+  };
+
+  useEffect(() => {
+    muatMakanan();
+  }, [namaMitra]);
+
   // klaim baru dari halaman penerima ikut mengubah sisa stok
   useEffect(() => {
-    const muat = () => {
-      setSemuaKlaim(bacaList(KEY_KLAIM));
-      setSemuaMakanan(bacaList(KEY_MAKANAN));
-    };
+    const muat = () => setSemuaKlaim(bacaList(KEY_KLAIM));
     window.addEventListener('storage', muat);
     window.addEventListener('surplus-claims-updated', muat);
     return () => {
@@ -93,18 +157,7 @@ export default function KatalogMakanan({ namaMitra }) {
     };
   }, []);
 
-  // tiap Mitra hanya lihat makanan miliknya
-  const makananMitra = semuaMakanan
-    .filter((m) => samaNama(m.restoran, namaMitra))
-    .reverse();
-
   const berbayar = form.jenis === OPSI_JENIS[1];
-
-  const simpanKeStorage = (data) => {
-    localStorage.setItem(KEY_MAKANAN, JSON.stringify(data));
-    window.dispatchEvent(new Event('surplus-makanan-updated'));
-    setSemuaMakanan(data);
-  };
 
   const bukaTambah = () => {
     setForm(formAwal);
@@ -226,8 +279,9 @@ export default function KatalogMakanan({ namaMitra }) {
     }
   };
 
-  const simpan = (e) => {
+  const simpan = async (e) => {
     e.preventDefault();
+    if (menyimpan) return;
 
     if (!form.makanan.trim() || !form.alamat.trim() || !form.jam) {
       setError('Nama makanan, batas jam ambil, dan lokasi wajib diisi.');
@@ -250,34 +304,44 @@ export default function KatalogMakanan({ namaMitra }) {
     }
 
     const data = {
-      restoran: namaMitra,
-      makanan: form.makanan.trim(),
+      nama_usaha: namaMitra,
+      nama_makanan: form.makanan.trim(),
       kategori: form.kategori,
-      porsi: Number(form.porsi),
+      jumlah: Number(form.porsi),
       jam: form.jam,
-      batas: `Hari ini, ${form.jam} WIB`,
-      alamat: form.alamat.trim(),
+      lokasi: form.alamat.trim(),
       deskripsi: form.deskripsi.trim(),
       harga: berbayar ? Number(form.harga) : 0,
       gambar
     };
 
+    setMenyimpan(true);
     try {
-      const terbaru = bacaList(KEY_MAKANAN);
-      if (editId !== null) {
-        simpanKeStorage(terbaru.map((m) => (m.id === editId ? { ...m, ...data } : m)));
-      } else {
-        simpanKeStorage([...terbaru, { id: Date.now(), ...data }]);
-      }
+      await panggilApi(editId !== null ? `${API_MAKANAN}/${editId}` : API_MAKANAN, {
+        method: editId !== null ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      await muatMakanan();
       tutupModal();
-    } catch {
-      setError('Gagal menyimpan, penyimpanan browser penuh. Coba pakai foto yang lebih kecil.');
+    } catch (err) {
+      setError(pesanError(err));
+    } finally {
+      setMenyimpan(false);
     }
   };
 
-  const konfirmasiHapus = () => {
-    simpanKeStorage(bacaList(KEY_MAKANAN).filter((m) => m.id !== itemHapus.id));
-    tutupModal();
+  const konfirmasiHapus = async () => {
+    try {
+      await panggilApi(
+        `${API_MAKANAN}/${itemHapus.id}?nama_usaha=${encodeURIComponent(namaMitra)}`,
+        { method: 'DELETE' }
+      );
+      await muatMakanan();
+      tutupModal();
+    } catch (err) {
+      setError(pesanError(err));
+    }
   };
 
   const terklaimSaatEdit = editId !== null ? hitungTerklaim(semuaKlaim, editId) : 0;
@@ -301,6 +365,7 @@ export default function KatalogMakanan({ namaMitra }) {
       </div>
 
       <div className="km-section">
+        {errorMuat && <p className="km-error">{errorMuat}</p>}
         {makananMitra.length === 0 ? (
           <div className="km-card km-kosong">
             <div className="km-kosong-judul">Belum ada makanan</div>
@@ -346,7 +411,7 @@ export default function KatalogMakanan({ namaMitra }) {
 
                   <div className="km-card-aksi">
                     <button type="button" className="km-btn km-btn-edit" onClick={() => bukaEdit(m)}>Edit</button>
-                    <button type="button" className="km-btn km-btn-outline" onClick={() => { setItemHapus(m); setModal('hapus'); }}>
+                    <button type="button" className="km-btn km-btn-outline" onClick={() => { setError(''); setItemHapus(m); setModal('hapus'); }}>
                       Hapus
                     </button>
                   </div>
@@ -416,7 +481,7 @@ export default function KatalogMakanan({ namaMitra }) {
 
             <div className="km-modal-aksi">
               <button type="button" onClick={tutupModal} className="km-btn-batal">Batal</button>
-              <button type="submit" className="km-btn km-btn-simpan">
+              <button type="submit" className="km-btn km-btn-simpan" disabled={menyimpan}>
                 {editId !== null ? 'Simpan Perubahan' : 'Tambah Makanan'}
               </button>
             </div>
@@ -477,6 +542,7 @@ export default function KatalogMakanan({ namaMitra }) {
             <p className="km-modal-sub">
               Apakah Anda yakin ingin menghapus "{itemHapus.makanan}"? Item akan dihapus dari katalog makanan.
             </p>
+            {error && <p className="km-error">{error}</p>}
             <div className="km-modal-aksi km-hapus-aksi">
               <button type="button" onClick={tutupModal} className="km-btn-batal">Batal</button>
               <button type="button" onClick={konfirmasiHapus} className="km-btn km-btn-konfirmasi">Ya, Hapus</button>

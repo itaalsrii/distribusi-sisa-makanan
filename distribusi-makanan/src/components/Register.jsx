@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./Register.css";
 
+const API_URL = "http://localhost:3000";
+
 function EyeIcon({ open }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -37,12 +39,13 @@ function Register() {
   });
   const [error, setError] = useState("");
   const [berhasil, setBerhasil] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm((previous) => ({ ...previous, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -70,44 +73,35 @@ function Register() {
       return;
     }
 
-    let accounts = [];
+    setLoading(true);
     try {
-      accounts = JSON.parse(localStorage.getItem("surplus_accounts") || "[]");
+      const response = await fetch(`${API_URL}/api/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nama_usaha: namaUsaha,
+          nama_pemilik: namaPemilik,
+          username,
+          email,
+          no_hp: noHp,
+          alamat,
+          password: form.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || "Registrasi gagal.");
+        return;
+      }
+
+      setBerhasil(true);
     } catch {
-      setError("Data akun bermasalah. Silakan muat ulang halaman.");
-      return;
+      setError("Tidak bisa terhubung ke server. Pastikan backend sudah jalan.");
+    } finally {
+      setLoading(false);
     }
-    if (!Array.isArray(accounts)) {
-      setError("Data akun tidak valid.");
-      return;
-    }
-
-    const alreadyExists = accounts.some(
-      (account) =>
-        account.username?.toLowerCase() === username.toLowerCase() ||
-        account.email?.toLowerCase() === email
-    );
-    if (alreadyExists) {
-      setError("Username atau email sudah terdaftar.");
-      return;
-    }
-
-    const newAccount = {
-      id: `mitra-${Date.now()}`,
-      namaUsaha, namaPemilik, username, email, noHp, alamat,
-      password: form.password,
-      role: "mitra",
-      status: "Aktif",
-    };
-
-    try {
-      localStorage.setItem("surplus_accounts", JSON.stringify([...accounts, newAccount]));
-    } catch {
-      setError("Akun gagal disimpan. Periksa penyimpanan browser.");
-      return;
-    }
-
-    setBerhasil(true);
   };
 
   return (
@@ -162,7 +156,9 @@ function Register() {
           <PasswordField id="konfirmasi" label="Konfirmasi Sandi" value={form.konfirmasi} onChange={handleChange} />
         </div>
 
-        <button type="submit" className="btn-daftar">Daftar Sebagai Mitra</button>
+        <button type="submit" className="btn-daftar" disabled={loading}>
+          {loading ? "Memproses..." : "Daftar Sebagai Mitra"}
+        </button>
 
         <p className="register-footer">
           Sudah punya akun? <Link to="/login">Masuk Sekarang</Link>

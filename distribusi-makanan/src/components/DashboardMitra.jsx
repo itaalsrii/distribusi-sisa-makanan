@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import MitraNavbar from './MitraNavbar';
 import WelcomeHero from './WelcomeHero';
@@ -9,6 +9,8 @@ import PengajuanPenerima from './PengajuanPenerima';
 import KatalogMakanan from './KatalogMakanan';
 import LaporanMitra from './LaporanMitra';
 import './DashboardMitra.css';
+
+const API_MAKANAN = 'http://localhost:3000/api/makanan';
 
 // baca data Mitra yang lagi login (disimpan oleh Login.jsx)
 function bacaSession() {
@@ -38,16 +40,38 @@ const totalPorsi = (daftarKlaim) =>
 export default function DashboardMitra() {
   const [session] = useState(bacaSession);
   const [activePage, setActivePage] = useState('home');
+  const [makananMitra, setMakananMitra] = useState([]);
+
+  const namaMitra = session?.namaUsaha || session?.nama;
+
+  // ambil makanan dari database tiap kali Beranda dibuka
+  useEffect(() => {
+    if (!namaMitra || activePage !== 'home') return;
+
+    fetch(`${API_MAKANAN}?nama_usaha=${encodeURIComponent(namaMitra)}`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Gagal ambil data makanan');
+        return res.json();
+      })
+      .then((rows) => {
+        // urutan dibalik jadi lama -> baru, sesuai hitungan di bawah
+        setMakananMitra(
+          [...rows].reverse().map((row) => ({
+            id: row.id,
+            makanan: row.nama_makanan,
+            gambar: row.gambar
+          }))
+        );
+      })
+      .catch((err) => console.error(err));
+  }, [namaMitra, activePage]);
 
   // belum login atau bukan Mitra -> balik ke halaman login
   if (!session || session.role !== 'mitra') {
     return <Navigate to="/login" replace />;
   }
 
-  const namaMitra = session.namaUsaha || session.nama;
-
-  // ---------- data asli dari localStorage (dibaca ulang tiap pindah menu) ----------
-  const makananMitra = bacaList('surplus_makanan').filter((m) => samaNama(m.restoran, namaMitra));
+  // klaim penerima masih dari localStorage
   const klaimMitra = bacaList('surplus_klaim').filter((k) => samaNama(k.restoran, namaMitra));
 
   // klaim yang ditolak nggak dihitung
