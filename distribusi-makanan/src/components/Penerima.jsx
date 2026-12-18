@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import "./Penerima.css";
 
-const CLAIMS_KEY = "surplus_klaim";
 const ACCOUNTS_KEY = "surplus_accounts";
 
-const MAKANAN_KEY = "surplus_makanan";
+const PEMBAYARAN_KEY = "surplus_pembayaran";
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000")
+  .replace(/\/+$/, "")
+  .replace(/\/api$/i, "");
 
 // seberapa besar isi halaman diperbesar (1 = ukuran asli, 1.15 = 15% lebih besar)
 // kalau masih kurang pas, ganti angkanya: "1.1" (sedikit), "1.25" (besar)
@@ -44,16 +46,75 @@ const bacaData = (key) => {
   }
 };
 
-const simpanKlaim = (data) => {
-  localStorage.setItem(CLAIMS_KEY, JSON.stringify(data));
-  window.dispatchEvent(new Event("surplus-claims-updated"));
+// Pengaturan QRIS/Virtual Account sementara masih mengikuti penyimpanan lama
+// Katalog Mitra sampai endpoint pembayaran dipindahkan ke backend.
+const bacaPengaturanPembayaran = (namaUsaha) => {
+  try {
+    const data = JSON.parse(localStorage.getItem(PEMBAYARAN_KEY) || "{}");
+    const kunci = String(namaUsaha || "").trim().toLowerCase();
+    return data && typeof data === "object" ? data[kunci] || {} : {};
+  } catch {
+    return {};
+  }
 };
 
-const bacaMakananMitra = () =>
-  bacaData(MAKANAN_KEY).map((m) => ({
-    ...m,
-    batas: m.jam || m.batas,
-  }));
+const formatJam = (nilai) => {
+  if (!nilai) return "";
+  const teks = String(nilai).trim();
+  return /^\d{2}:\d{2}:\d{2}$/.test(teks) ? teks.slice(0, 5) : teks;
+};
+
+const formatGambar = (gambar) => {
+  if (!gambar) return "";
+  const teks = String(gambar).trim();
+  if (!teks) return "";
+  if (/^(data:image\/|https?:\/\/|blob:)/i.test(teks)) return teks;
+  // Kolom gambar pada MySQL berisi teks base64.
+  return `data:image/jpeg;base64,${teks}`;
+};
+
+// Menyesuaikan nama kolom tabel MySQL `makanan` dengan properti
+// yang sudah digunakan oleh kartu dan modal pada halaman Penerima.
+const normalisasiMakananApi = (item) => {
+  const namaUsaha = item.nama_usaha || item.namaUsaha || item.restoran || "Mitra Surplus";
+  const jam = formatJam(item.jam);
+  const pengaturanBayar = bacaPengaturanPembayaran(namaUsaha);
+
+  return {
+    ...item,
+    id: item.id,
+    restoran: namaUsaha,
+    namaUsaha,
+    namaMitra: item.nama_pemilik || item.namaMitra || namaUsaha,
+    makanan: item.nama_makanan || item.makanan || item.nama || "Nama makanan belum tersedia",
+    porsi: Number(item.jumlah ?? item.porsi ?? 0),
+    alamat: item.lokasi || item.alamat || "",
+    harga: Number(item.harga ?? 0),
+    kategori: String(item.kategori ?? "").trim(),
+    jam,
+    batas: jam ? `Hari ini, ${jam} WIB` : item.batas || "Belum ditentukan",
+    deskripsi: item.deskripsi || "",
+    gambar: formatGambar(item.gambar),
+    virtualAccount: pengaturanBayar.virtualAccount || item.virtualAccount || {},
+    qris: pengaturanBayar.qris || item.qris || null,
+  };
+};
+
+const ambilMakananDariApi = async () => {
+  const response = await fetch(`${API_BASE_URL}/api/makanan`);
+  const hasil = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(hasil?.message || `Gagal mengambil makanan (HTTP ${response.status}).`);
+  }
+
+  const daftar = Array.isArray(hasil) ? hasil : hasil?.data;
+  if (!Array.isArray(daftar)) {
+    throw new Error("Format data makanan dari server tidak sesuai.");
+  }
+
+  return daftar.map(normalisasiMakananApi);
+};
 
 // Ambil nama Mitra berdasarkan mitraId dari akun yang terdaftar.
 // Jika data akun tidak ditemukan, gunakan nama Mitra/usaha yang tersimpan
@@ -159,10 +220,11 @@ export default function Penerima() {
   const [filter, setFilter] = useState("Semua");
   const [kategoriFilter, setKategoriFilter] = useState("Semua kategori");
   const [detailMakanan, setDetailMakanan] = useState(null);
-  const [daftarKlaim, setDaftarKlaim] = useState(() =>
-    bacaData(CLAIMS_KEY)
-  );
-  const [makananMitra, setMakananMitra] = useState(bacaMakananMitra);
+  const [daftarKlaim, setDaftarKlaim] = useState([]);
+  const [totalKlaimPerMakanan, setTotalKlaimPerMakanan] = useState({});
+  const [makananMitra, setMakananMitra] = useState([]);
+  const [makananLoading, setMakananLoading] = useState(true);
+  const [makananError, setMakananError] = useState("");
   const [makananDipilih, setMakananDipilih] = useState(null);
   const [modalKlaimTerbuka, setModalKlaimTerbuka] = useState(false);
   const [modalDaftarTerbuka, setModalDaftarTerbuka] = useState(false);
@@ -194,26 +256,74 @@ export default function Penerima() {
     gridTemplateColumns: `repeat(auto-fill, minmax(${LEBAR_MIN_KARTU}, 1fr))`,
   };
 
+  const muatMakananDariDatabase = async () => {
+    setMakananLoading(true);
+    setMakananError("");
+
+    try {
+      const daftar = await ambilMakananDariApi();
+      setMakananMitra(daftar);
+    } catch (error) {
+      console.error("Gagal memuat makanan dari MySQL:", error);
+      setMakananMitra([]);
+      setMakananError(
+        "Makanan belum dapat dimuat. Pastikan backend berjalan di http://localhost:3000 dan coba lagi."
+      );
+    } finally {
+      setMakananLoading(false);
+    }
+  };
+
+  const muatRekapKlaimDariDatabase = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/klaim?rekap=1`);
+      const hasil = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(hasil?.message || "Gagal mengambil rekap klaim.");
+      }
+      if (!Array.isArray(hasil)) {
+        throw new Error("Format rekap klaim dari server tidak sesuai.");
+      }
+      const rekap = {};
+      hasil.forEach((item) => {
+        rekap[String(item.idMakanan)] = Number(item.totalDiklaim || 0);
+      });
+      setTotalKlaimPerMakanan(rekap);
+    } catch (error) {
+      console.error("Gagal memuat rekap klaim:", error);
+    }
+  };
+
+  const muatKlaimBerdasarkanWhatsApp = async (nomor) => {
+    const response = await fetch(
+      `${API_BASE_URL}/api/klaim?whatsapp=${encodeURIComponent(normalisasiNomor(nomor))}`
+    );
+    const hasil = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(hasil?.message || "Gagal mengambil riwayat klaim.");
+    }
+    if (!Array.isArray(hasil)) {
+      throw new Error("Format riwayat klaim dari server tidak sesuai.");
+    }
+    setDaftarKlaim(hasil);
+    return hasil;
+  };
+
   useEffect(() => {
-    const muatData = () => {
-      setDaftarKlaim(bacaData(CLAIMS_KEY));
-      setMakananMitra(bacaMakananMitra());
-    };
-    window.addEventListener("storage", muatData);
-    window.addEventListener("surplus-claims-updated", muatData);
-    window.addEventListener("surplus-makanan-updated", muatData);
+    const muatMakanan = () => { void muatMakananDariDatabase(); };
+    const muatRekap = () => { void muatRekapKlaimDariDatabase(); };
+
+    muatMakanan();
+    muatRekap();
+
+    window.addEventListener("surplus-makanan-updated", muatMakanan);
     return () => {
-      window.removeEventListener("storage", muatData);
-      window.removeEventListener("surplus-claims-updated", muatData);
-      window.removeEventListener("surplus-makanan-updated", muatData);
+      window.removeEventListener("surplus-makanan-updated", muatMakanan);
     };
   }, []);
+
   const sisaPorsi = (item) => {
-    const terpakai = daftarKlaim
-      .filter(
-        (k) => k.idMakanan === item.id && k.status !== "Ditolak"
-      )
-      .reduce((total, k) => total + Number(k.jumlah || 0), 0);
+    const terpakai = Number(totalKlaimPerMakanan[String(item.id)] || 0);
     return Math.max(0, Number(item.porsi || 0) - terpakai);
   };
   const makananTampil = makananMitra.filter((item) => {
@@ -293,8 +403,10 @@ export default function Penerima() {
   const konfirmasiKlaim = async (e) => {
     e.preventDefault();
     if (!makananDipilih) return;
+
     const pembayaran = makananGratis ? "Gratis" : metodePembayaran;
     const perluBukti = ["QRIS", "Virtual Account"].includes(pembayaran);
+
     if (
       !namaLengkap.trim() ||
       !whatsapp.trim() ||
@@ -305,10 +417,12 @@ export default function Penerima() {
       alert("Lengkapi semua data klaim terlebih dahulu.");
       return;
     }
+
     if (!/^[0-9+\-\s()]{8,20}$/.test(whatsapp.trim())) {
       alert("Masukkan nomor WhatsApp yang valid.");
       return;
     }
+
     const jumlah = Number(jumlahPorsi);
     if (
       !Number.isInteger(jumlah) ||
@@ -318,56 +432,35 @@ export default function Penerima() {
       alert("Jumlah porsi melebihi stok yang tersedia.");
       return;
     }
+
     if (perluBukti && !buktiPembayaran) {
       alert("Upload bukti pembayaran terlebih dahulu.");
       return;
     }
+
     const nomorVA =
       pembayaran === "Virtual Account"
         ? makananDipilih.virtualAccount?.[bankVA] || ""
         : "";
+
     if (pembayaran === "Virtual Account" && !nomorVA) {
-      alert(
-        `Nomor VA ${bankVA} untuk ${makananDipilih.restoran} belum diatur.`
-      );
+      alert(`Nomor VA ${bankVA} untuk ${makananDipilih.restoran} belum diatur.`);
       return;
     }
+
     try {
       let buktiData = null;
       if (buktiPembayaran && perluBukti) {
         buktiData = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
-          reader.onerror = () =>
-            reject(new Error("Gagal membaca bukti pembayaran."));
+          reader.onerror = () => reject(new Error("Gagal membaca bukti pembayaran."));
           reader.readAsDataURL(buktiPembayaran);
         });
       }
-      const klaimTersimpan = bacaData(CLAIMS_KEY);
-      const terpakai = klaimTersimpan
-        .filter(
-          (k) =>
-            k.idMakanan === makananDipilih.id &&
-            k.status !== "Ditolak"
-        )
-        .reduce((total, k) => total + Number(k.jumlah || 0), 0);
-      if (
-        jumlah >
-        Number(makananDipilih.porsi || 0) - terpakai
-      ) {
-        alert("Stok baru saja berubah. Silakan coba lagi.");
-        setDaftarKlaim(klaimTersimpan);
-        return;
-      }
-      const klaimBaru = {
-        id: `${Date.now()}-${makananDipilih.id}`,
+
+      const payload = {
         idMakanan: makananDipilih.id,
-        mitraId: makananDipilih.mitraId || null,
-        restoran: makananDipilih.restoran,
-        makanan: makananDipilih.makanan,
-        kategori: ambilKategoriMakanan(makananDipilih),
-        harga: makananDipilih.harga,
-        alamat: makananDipilih.alamat,
         nama: namaLengkap.trim(),
         whatsapp: whatsapp.trim(),
         alamatPenerima: alamatPenerima.trim(),
@@ -378,27 +471,34 @@ export default function Penerima() {
         nomorVA: nomorVA || null,
         buktiPembayaran: buktiData,
         namaFileBukti: buktiPembayaran?.name || null,
-        waktuKlaim: new Date().toISOString(),
-        status: "Menunggu Konfirmasi",
-        statusPembayaran: perluBukti
-          ? "Menunggu Verifikasi"
-          : "Tidak Memerlukan Pembayaran Online",
       };
-      const semuaKlaim = [...klaimTersimpan, klaimBaru];
-      simpanKlaim(semuaKlaim);
-      setDaftarKlaim(semuaKlaim);
+
+      const response = await fetch(`${API_BASE_URL}/api/klaim`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const hasil = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(hasil?.message || `Klaim gagal disimpan (HTTP ${response.status}).`);
+      }
+
+      // Ambil ulang klaim dan rekap stok dari MySQL setelah berhasil disimpan.
+      await Promise.all([
+        muatKlaimBerdasarkanWhatsApp(whatsapp.trim()),
+        muatRekapKlaimDariDatabase(),
+      ]);
+
       setModalKlaimTerbuka(false);
-      // habis klaim, langsung tampilkan klaim milik nomor yang baru dipakai
-      setNomorAktif(normalisasiNomor(klaimBaru.whatsapp));
+      setNomorAktif(normalisasiNomor(whatsapp));
       setNomorCek("");
       setPesanCek("");
       setModalDaftarTerbuka(true);
       resetPembayaran();
     } catch (error) {
-      console.error(error);
-      alert(
-        "Klaim gagal disimpan. Coba gunakan file bukti yang lebih kecil."
-      );
+      console.error("Gagal mengirim klaim ke MySQL:", error);
+      alert(error.message || "Klaim gagal disimpan. Silakan coba lagi.");
     }
   };
   // Chrome nge-blok link data: di tab baru, jadi diubah ke blob dulu baru dibuka
@@ -425,23 +525,27 @@ export default function Penerima() {
   };
   // tiap buka "Klaim saya" selalu minta nomor WA lagi
   const lihatKlaimSaya = () => {
-    setDaftarKlaim(bacaData(CLAIMS_KEY));
-    setMakananMitra(bacaMakananMitra());
+    setDaftarKlaim([]);
     setNomorCek("");
     setNomorAktif("");
     setPesanCek("");
     setModalDaftarTerbuka(true);
   };
-  const cekKlaim = (e) => {
+  const cekKlaim = async (e) => {
     e.preventDefault();
     const nomor = normalisasiNomor(nomorCek);
     if (nomor.length < 8) {
       setPesanCek("Masukkan nomor WhatsApp yang valid.");
       return;
     }
-    setDaftarKlaim(bacaData(CLAIMS_KEY));
-    setPesanCek("");
-    setNomorAktif(nomor);
+    try {
+      await muatKlaimBerdasarkanWhatsApp(nomor);
+      setPesanCek("");
+      setNomorAktif(nomor);
+    } catch (error) {
+      console.error("Gagal mencari klaim:", error);
+      setPesanCek(error.message || "Gagal mengambil data klaim. Coba lagi.");
+    }
   };
   const gantiNomor = () => {
     setNomorAktif("");
@@ -556,7 +660,29 @@ export default function Penerima() {
           </div>
         </section>
         <section className="food-grid" id="daftar-makanan" style={gridStyle}>
-          {makananTampil.length ? (
+          {makananLoading ? (
+            <div className="empty-food">Sedang memuat data makanan...</div>
+          ) : makananError ? (
+            <div className="empty-food">
+              {makananError}
+              <button
+                type="button"
+                onClick={muatMakananDariDatabase}
+                style={{
+                  display: "block",
+                  margin: "14px auto 0",
+                  padding: "9px 18px",
+                  border: 0,
+                  borderRadius: "8px",
+                  background: "#B71920",
+                  color: "#FFFFFF",
+                  cursor: "pointer",
+                }}
+              >
+                Coba lagi
+              </button>
+            </div>
+          ) : makananTampil.length ? (
             makananTampil.map((item) => (
               <article className="food-card" key={item.id}>
                 <div className="food-image-wrapper">
@@ -854,7 +980,7 @@ export default function Penerima() {
                     pembayaran.
                   </p>
                   <img
-                    src="/images/qris-merchant.png"
+                    src={makananDipilih.qris || "/images/qris-merchant.png"}
                     alt="QRIS Mitra"
                     className="qris-image"
                     onError={(e) => {

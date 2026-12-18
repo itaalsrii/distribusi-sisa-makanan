@@ -205,6 +205,326 @@ app.post('/api/login', (req, res) => {
   });
 });
 
+
+// ================= KLAIM MAKANAN =================
+
+// Membuat klaim baru dari halaman Penerima
+app.post('/api/klaim', async (req, res) => {
+  const {
+    idMakanan,
+    nama,
+    whatsapp,
+    alamatPenerima,
+    jumlah,
+    metodePengambilan,
+    metodePembayaran,
+    bankVA,
+    nomorVA,
+    buktiPembayaran,
+    namaFileBukti
+  } = req.body;
+
+  if (
+    !idMakanan ||
+    !nama?.trim() ||
+    !whatsapp?.trim() ||
+    !alamatPenerima?.trim() ||
+    !metodePengambilan ||
+    !jumlah
+  ) {
+    return res.status(400).json({
+      message: 'Data klaim belum lengkap'
+    });
+  }
+
+  const jumlahKlaim = Number(jumlah);
+
+  if (!Number.isInteger(jumlahKlaim) || jumlahKlaim < 1) {
+    return res.status(400).json({
+      message: 'Jumlah porsi tidak valid'
+    });
+  }
+
+  // Menyamakan format nomor WhatsApp, misalnya 62812 menjadi 0812.
+  const digitWA = String(whatsapp).replace(/\D/g, '');
+  const nomorWA = digitWA.startsWith('62')
+    ? `0${digitWA.slice(2)}`
+    : digitWA.startsWith('0')
+      ? digitWA
+      : `0${digitWA}`;
+
+  let connection;
+  let transaksiDimulai = false;
+
+  const queryAsync = (sql, params = []) => {
+    return new Promise((resolve, reject) => {
+      connection.query(sql, params, (err, results) => {
+        if (err) reject(err);
+        else resolve(results);
+      });
+    });
+  };
+
+  try {
+    connection = await new Promise((resolve, reject) => {
+      db.getConnection((err, conn) => {
+        if (err) reject(err);
+        else resolve(conn);
+      });
+    });
+
+    await new Promise((resolve, reject) => {
+      connection.beginTransaction((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    transaksiDimulai = true;
+
+    // Ambil data makanan dan kunci baris selama proses klaim.
+    const daftarMakanan = await queryAsync(
+      'SELECT * FROM makanan WHERE id = ? FOR UPDATE',
+      [idMakanan]
+    );
+
+    if (daftarMakanan.length === 0) {
+      throw new Error('Makanan tidak ditemukan');
+    }
+
+    const makanan = daftarMakanan[0];
+
+    // Hitung jumlah porsi yang sudah diklaim dan belum ditolak.
+    const hasilKlaim = await queryAsync(
+      `SELECT COALESCE(SUM(jumlah), 0) AS total
+       FROM klaim
+       WHERE id_makanan = ? AND status <> 'Ditolak'`,
+      [idMakanan]
+    );
+
+    const sudahDiklaim = Number(hasilKlaim[0].total);
+    const sisaStok = Number(makanan.jumlah) - sudahDiklaim;
+
+    if (jumlahKlaim > sisaStok) {
+      throw new Error('Stok makanan tidak mencukupi');
+    }
+
+    const harga = Number(makanan.harga || 0);
+    const pembayaran = harga === 0 ? 'Gratis' : metodePembayaran;
+
+    if (
+      harga > 0 &&
+      !['QRIS', 'Virtual Account'].includes(pembayaran)
+    ) {
+      throw new Error('Metode pembayaran tidak valid');
+    }
+
+    if (pembayaran === 'Gratis' && harga > 0) {
+      throw new Error('Makanan ini tidak gratis');
+    }
+
+    if (
+      pembayaran === 'QRIS' ||
+      pembayaran === 'Virtual Account'
+    ) {
+      if (!buktiPembayaran) {
+        throw new Error('Bukti pembayaran wajib diunggah');
+      }
+    }
+
+    if (
+      pembayaran === 'Virtual Account' &&
+      (!bankVA || !nomorVA)
+    ) {
+      throw new Error('Data Virtual Account belum lengkap');
+    }
+
+    const totalHarga = harga * jumlahKlaim;
+
+    const statusPembayaran =
+      pembayaran === 'Gratis'
+        ? 'Tidak Memerlukan Pembayaran Online'
+        : 'Menunggu Verifikasi';
+
+    const sql = `INSERT INTO klaim (
+      id_makanan,
+      nama_usaha,
+      nama_makanan,
+      kategori,
+      harga,
+      lokasi_makanan,
+      nama_penerima,
+      whatsapp,
+      alamat_penerima,
+      jumlah,
+      metode_pengambilan,
+      metode_pembayaran,
+      bank_va,
+      nomor_va,
+      bukti_pembayaran,
+      nama_file_bukti,
+      total_harga,
+      status,
+      status_pembayaran
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+    const data = [
+      makanan.id,
+      makanan.nama_usaha,
+      makanan.nama_makanan,
+      makanan.kategori,
+      harga,
+      makanan.lokasi,
+      nama.trim(),
+      nomorWA,
+      alamatPenerima.trim(),
+      jumlahKlaim,
+      metodePengambilan,
+      pembayaran,
+      pembayaran === 'Virtual Account' ? bankVA : null,
+      pembayaran === 'Virtual Account' ? nomorVA : null,
+      buktiPembayaran || null,
+      namaFileBukti || null,
+      totalHarga,
+      'Menunggu Konfirmasi',
+      statusPembayaran
+    ];
+
+    const hasilInsert = await queryAsync(sql, data);
+
+    await new Promise((resolve, reject) => {
+      connection.commit((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    transaksiDimulai = false;
+
+    res.status(201).json({
+      message: 'Klaim berhasil disimpan',
+      id: hasilInsert.insertId
+    });
+
+  } catch (error) {
+    if (connection && transaksiDimulai) {
+      await new Promise((resolve) => {
+        connection.rollback(() => resolve());
+      });
+    }
+
+    console.error('Gagal menyimpan klaim:', error);
+
+    const pesan = error.message || 'Terjadi kesalahan server';
+
+    const statusHTTP = [
+      'Makanan tidak ditemukan',
+      'Stok makanan tidak mencukupi',
+      'Data klaim belum lengkap',
+      'Jumlah porsi tidak valid',
+      'Metode pembayaran tidak valid',
+      'Makanan ini tidak gratis',
+      'Bukti pembayaran wajib diunggah',
+      'Data Virtual Account belum lengkap'
+    ].includes(pesan) ? 400 : 500;
+
+    res.status(statusHTTP).json({
+      message: pesan
+    });
+
+  } finally {
+    if (connection) {
+      connection.release();
+    }
+  }
+});
+
+
+
+app.get('/api/klaim', (req, res) => {
+  const { whatsapp } = req.query;
+
+  // Rekap jumlah porsi yang sudah diklaim.
+  if (req.query.rekap === '1') {
+    const sql = `
+      SELECT
+        id_makanan AS idMakanan,
+        COALESCE(SUM(jumlah), 0) AS totalDiklaim
+      FROM klaim
+      WHERE status <> 'Ditolak'
+      GROUP BY id_makanan
+    `;
+
+    db.query(sql, (err, results) => {
+      if (err) {
+        console.error('Gagal mengambil rekap klaim:', err);
+        return res.status(500).json({
+          message: 'Gagal mengambil rekap klaim'
+        });
+      }
+
+      return res.json(results);
+    });
+
+    // Penting: jangan mengembalikan objek Query ke Express.
+    return;
+  }
+
+  // Riwayat klaim berdasarkan nomor WhatsApp.
+  if (!whatsapp) {
+    return res.status(400).json({
+      message: 'Nomor WhatsApp wajib diisi'
+    });
+  }
+
+  const digitWA = String(whatsapp).replace(/\D/g, '');
+  const nomorWA = digitWA.startsWith('62')
+    ? `0${digitWA.slice(2)}`
+    : digitWA.startsWith('0')
+      ? digitWA
+      : `0${digitWA}`;
+
+  const sql = `
+    SELECT
+      id,
+      id_makanan AS idMakanan,
+      nama_usaha AS restoran,
+      nama_makanan AS makanan,
+      kategori,
+      harga,
+      lokasi_makanan AS alamat,
+      nama_penerima AS nama,
+      whatsapp,
+      alamat_penerima AS alamatPenerima,
+      jumlah,
+      metode_pengambilan AS metodePengambilan,
+      metode_pembayaran AS metodePembayaran,
+      bank_va AS bankVA,
+      nomor_va AS nomorVA,
+      bukti_pembayaran AS buktiPembayaran,
+      nama_file_bukti AS namaFileBukti,
+      total_harga AS totalHarga,
+      status,
+      status_pembayaran AS statusPembayaran,
+      waktu_klaim AS waktuKlaim
+    FROM klaim
+    WHERE whatsapp = ?
+    ORDER BY id DESC
+  `;
+
+  db.query(sql, [nomorWA], (err, results) => {
+    if (err) {
+      console.error('Gagal mengambil riwayat klaim:', err);
+      return res.status(500).json({
+        message: 'Gagal mengambil riwayat klaim'
+      });
+    }
+
+    return res.json(results);
+  });
+});
+
+
 app.listen(PORT, () => {
   console.log(`Server jalan di http://localhost:${PORT}`);
 });
