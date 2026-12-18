@@ -57,6 +57,7 @@
 }
 
 .mitra-menu-btn {
+  position: relative;
   padding: 8px 16px;
   border: 0;
   border-radius: 20px;
@@ -73,6 +74,26 @@
   color: #fff;
   font-weight: 700;
   box-shadow: 0 3px 12px rgba(163, 23, 27, 0.45);
+}
+
+/* ===== BADGE JUMLAH PENGAJUAN BARU ===== */
+.mitra-badge {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #111113;
+  border-radius: 999px;
+  background: #fff;
+  color: #a3171b;
+  font: 800 10px/1 "DM Sans", sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
 }
 
 .mitra-logout {

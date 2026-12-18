@@ -1,61 +1,99 @@
-.pp-page { box-sizing: border-box; max-width: 1720px; margin: 0 auto; padding: 0 64px; color: #f4f1f0; }
+.pp-page { box-sizing: border-box; width: 100%; margin: 0; padding: 0; color: #f4f1f0; }
 .pp-page * { box-sizing: border-box; }
 
-.pp-banner { position: relative; overflow: hidden; display: flex; align-items: center; gap: 36px; padding: 50px 60px; border: 1px solid rgba(229,37,31,.38); border-radius: 32px; background: linear-gradient(105deg, #d0342f 0%, #a3171b 38%, #3a1013 66%, #151113 100%); box-shadow: 0 14px 45px rgba(229,37,31,.25); }
-.pp-banner::after { content: ""; position: absolute; top: -20%; left: 68%; width: 100px; height: 140%; transform: skewX(-18deg); background: linear-gradient(90deg, rgba(0,0,0,.18) 65%, rgba(255,255,255,.07) 65%); pointer-events: none; }
+/* ===== BANNER ===== */
+.pp-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px 18px;
+  border: 1px solid rgba(229,37,31,.38);
+  border-radius: 20px;
+  background: linear-gradient(105deg, #d0342f 0%, #a3171b 38%, #3a1013 66%, #151113 100%);
+  box-shadow: 0 0 38px rgba(220,38,38,.3), 0 8px 26px rgba(163,23,27,.25);
+}
+.pp-banner::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 68%;
+  width: 60px;
+  height: 140%;
+  transform: skewX(-18deg);
+  background: linear-gradient(90deg, rgba(0,0,0,.18) 65%, rgba(255,255,255,.07) 65%);
+  pointer-events: none;
+}
 .pp-banner > * { position: relative; z-index: 1; }
-.pp-banner > svg { flex-shrink: 0; width: 128px; height: 128px; padding: 30px; stroke: #fff; border: 3px solid rgba(255,255,255,.7); border-radius: 50%; }
-.pp-judul { margin: 0; font: 800 48px "Bricolage Grotesque", sans-serif; }
-.pp-subjudul { margin: 10px 0 0; color: #f1dede; font-size: 18px; }
+.pp-banner > svg {
+  flex-shrink: 0;
+  width: 74px;
+  height: 74px;
+  padding: 18px;
+  stroke: #fff;
+  border: 2px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  background: #85211f;
+}
+.pp-judul { margin: 0; color: #fff; font: 700 31px/1.2 "Bricolage Grotesque", sans-serif; }
+.pp-subjudul { margin: 5px 0 0; color: #f3dcdc; font-size: 13px; line-height: 1.5; }
 
-.pp-section { padding-top: 36px; }
-.pp-table-card { overflow-x: auto; background: #1b1a1e; border: 1px solid #2d2d33; border-radius: 30px; }
-.pp-table { width: 100%; min-width: 1250px; border-collapse: collapse; table-layout: fixed; }
-.pp-th { padding: 24px 16px; text-align: left; vertical-align: top; background: #242327; color: #a9a3a2; font-size: 15px; font-weight: 500; border-bottom: 1px solid #3a393f; }
-.pp-td { padding: 26px 16px; vertical-align: top; line-height: 1.5; font-size: 15px; word-break: break-word; border-bottom: 1px solid #2d2d33; }
-.pp-th:first-child, .pp-td:first-child { padding-left: 26px; }
+/* ===== TABEL ===== */
+.pp-section { padding-top: 14px; }
+.pp-table-card { overflow-x: auto; background: rgba(25,25,28,.94); border: 1px solid #2d2d33; border-radius: 17px; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.pp-table { width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed; }
+.pp-th { padding: 12px 8px; text-align: left; vertical-align: top; background: #242327; color: #a9a3a2; font-size: 10px; font-weight: 500; border-bottom: 1px solid #3a393f; }
+.pp-td { padding: 12px 8px; vertical-align: top; line-height: 1.5; font-size: 11px; word-break: break-word; border-bottom: 1px solid #2d2d33; }
+.pp-th:first-child, .pp-td:first-child { padding-left: 16px; }
 .pp-table tbody tr:last-child .pp-td { border-bottom: none; }
-.pp-td.pp-kosong { padding: 90px 20px; text-align: center; color: #a9a3a2; }
-.pp-muted { margin-top: 4px; color: #a9a3a2; font-size: 14px; }
+.pp-td.pp-kosong { padding: 50px 20px; text-align: center; color: #a9a3a2; }
+.pp-muted { margin-top: 3px; color: #a9a3a2; font-size: 10px; }
 
 /* baris selesai jadi hijau */
 .pp-row-selesai .pp-td { background: rgba(76,199,111,.14); border-bottom-color: rgba(111,217,141,.35); }
-.pp-row-selesai .pp-td:first-child { box-shadow: inset 5px 0 0 #6fd98d; }
+.pp-row-selesai .pp-td:first-child { box-shadow: inset 4px 0 0 #6fd98d; }
 
-.pp-pill { display: inline-block; margin-top: 8px; padding: 7px 16px; border: 1px solid; border-radius: 999px; font-size: 13px; font-weight: 700; }
-.pp-pill-status { margin-top: 0; padding: 11px 22px; }
+/* ===== PILL & WARNA ===== */
+.pp-pill { display: inline-block; margin-top: 6px; padding: 4px 11px; border: 1px solid; border-radius: 999px; font-size: 10px; font-weight: 700; }
+.pp-pill-status { margin-top: 0; padding: 5px 12px; }
 .pp-warna-warning { color: #f2c14b; border-color: #f2c14b; background: rgba(242,166,43,.12); }
 .pp-warna-info { color: #7fb0ff; border-color: #7fb0ff; }
 .pp-warna-success { color: #7fdd8c; border-color: #7fdd8c; background: rgba(76,199,111,.16); }
 .pp-warna-primary { color: #ff7a73; border-color: #ff7a73; background: rgba(229,37,31,.12); }
 .pp-warna-muted { color: #a9a3a2; border-color: #55555d; }
 
-.pp-select { width: 100%; max-width: 220px; padding: 13px 12px; border: 1.5px solid #38383e; border-radius: 16px; background: #131215; color: #fff; font: 500 14px "DM Sans", sans-serif; cursor: pointer; color-scheme: dark; }
+.pp-select { width: 100%; max-width: 150px; padding: 8px 9px; border: 1.5px solid #38383e; border-radius: 9px; background: #111114; color: #fff; font: 500 11px "DM Sans", sans-serif; cursor: pointer; color-scheme: dark; }
 .pp-select.pp-warna-warning { border-color: #f2c14b; }
 .pp-select.pp-warna-info { border-color: #7fb0ff; }
 
-.pp-aksi-bayar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-.pp-btn { padding: 9px 20px; border: 1px solid; border-radius: 999px; background: transparent; font: 700 14px "DM Sans", sans-serif; cursor: pointer; }
+/* ===== TOMBOL ===== */
+.pp-aksi-bayar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pp-btn { padding: 6px 14px; border: 1px solid; border-radius: 999px; background: transparent; font: 700 10px "DM Sans", sans-serif; cursor: pointer; }
 .pp-btn-bukti { color: #7fb0ff; border-color: #7fb0ff; }
 .pp-btn-verifikasi { color: #111; border-color: #7fdd8c; background: #7fdd8c; }
 .pp-btn-tolak { color: #ff7a73; border-color: #ff7a73; }
 
+/* ===== POPUP ===== */
 .pp-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(8,7,8,.85); }
-.pp-modal { width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto; padding: 36px; border: 1px solid #6e2b2d; border-radius: 32px; background: #1f1e22; }
-.pp-modal-judul { margin: 0; font: 800 30px "Bricolage Grotesque", sans-serif; }
-.pp-modal-sub { margin: 8px 0 22px; color: #bdb8bd; }
-.pp-bukti-pdf { width: 100%; height: 55vh; border: none; border-radius: 16px; background: #fff; }
-.pp-bukti-gambar { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 16px; }
-.pp-modal-aksi { display: flex; justify-content: flex-end; margin-top: 22px; }
-.pp-btn-tutup { padding: 14px 32px; border: 1px solid #3a393f; border-radius: 999px; background: #27262b; color: #fff; cursor: pointer; }
+.pp-modal { width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; padding: 22px 24px; border: 1px solid #6e2b2d; border-radius: 20px; background: #1f1e22; }
+.pp-modal-judul { margin: 0; font: 700 20px "Bricolage Grotesque", sans-serif; }
+.pp-modal-sub { margin: 6px 0 14px; color: #bdb8bd; font-size: 12px; }
+.pp-bukti-pdf { width: 100%; height: 50vh; border: none; border-radius: 10px; background: #fff; }
+.pp-bukti-gambar { width: 100%; max-height: 50vh; object-fit: contain; border-radius: 10px; }
+.pp-modal-aksi { display: flex; justify-content: flex-end; margin-top: 14px; }
+.pp-btn-tutup { padding: 9px 22px; border: 1px solid #3a393f; border-radius: 999px; background: #27262b; color: #fff; font: 500 12px "DM Sans", sans-serif; cursor: pointer; }
 
-@media (max-width: 700px) {
-  .pp-page { padding: 0 20px; }
-  .pp-banner { padding: 28px 22px; }
-  .pp-banner > svg { display: none; }
-  .pp-judul { font-size: 30px; }
+/* ===== TABLET ===== */
+@media (max-width: 900px) {
+  .pp-judul { font-size: 26px; }
 }
-/* logo disamain dengan Laporan */
-.pp-banner > svg {
-  background: #85211f;
+
+/* ===== HP ===== */
+@media (max-width: 700px) {
+  .pp-banner { padding: 12px; }
+  .pp-banner > svg { display: none; }
+  .pp-judul { font-size: 20px; }
+  .pp-subjudul { font-size: 11px; }
+  .pp-modal { padding: 18px 16px; border-radius: 16px; }
 }

@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './MitraNavbar.css';
+
+const KEY_KLAIM = 'surplus_klaim';
+const STATUS_BARU = 'Menunggu Konfirmasi';
 
 const menus = [
   { key: 'home', label: 'Beranda' },
@@ -9,9 +12,36 @@ const menus = [
   { key: 'laporan', label: 'Laporan' }
 ];
 
+const samaNama = (a, b) =>
+  String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+
+// jumlah klaim milik mitra ini yang belum diproses
+function hitungKlaimBaru(namaMitra) {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY_KLAIM) || '[]');
+    if (!Array.isArray(data)) return 0;
+    return data.filter((k) => samaNama(k.restoran, namaMitra) && k.status === STATUS_BARU).length;
+  } catch {
+    return 0;
+  }
+}
+
 export default function MitraNavbar({ activePage, setActivePage, namaMitra }) {
   const navigate = useNavigate();
   const inisial = String(namaMitra || 'M').trim().charAt(0).toUpperCase();
+  const [klaimBaru, setKlaimBaru] = useState(() => hitungKlaimBaru(namaMitra));
+
+  // badge ikut berubah kalau ada klaim baru atau status klaim diubah
+  useEffect(() => {
+    const muat = () => setKlaimBaru(hitungKlaimBaru(namaMitra));
+    muat();
+    window.addEventListener('storage', muat);
+    window.addEventListener('surplus-claims-updated', muat);
+    return () => {
+      window.removeEventListener('storage', muat);
+      window.removeEventListener('surplus-claims-updated', muat);
+    };
+  }, [namaMitra]);
 
   const handleLogout = () => {
     localStorage.removeItem('surplus_session');
@@ -43,6 +73,11 @@ export default function MitraNavbar({ activePage, setActivePage, namaMitra }) {
             onClick={() => setActivePage(menu.key)}
           >
             {menu.label}
+            {menu.key === 'pengajuan' && klaimBaru > 0 && (
+              <span className="mitra-badge" aria-label={`${klaimBaru} pengajuan baru`}>
+                {klaimBaru > 99 ? '99+' : klaimBaru}
+              </span>
+            )}
           </button>
         ))}
       </div>

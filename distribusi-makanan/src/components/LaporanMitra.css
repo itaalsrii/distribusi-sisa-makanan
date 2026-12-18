@@ -4,12 +4,11 @@
 .lk-page {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1720px;
-  margin: 0 auto;
-  padding: 28px 64px 60px;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 14px;
   font-family: 'DM Sans', sans-serif;
   color: #f4f1f0;
   text-align: left;
@@ -26,12 +25,12 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 36px;
-  padding: 50px 60px;
+  gap: 14px;
+  padding: 16px 20px 18px;
   border: 1px solid rgba(229, 37, 31, 0.38);
-  border-radius: 32px;
+  border-radius: 20px;
   background: linear-gradient(105deg, #d0342f 0%, #a3171b 38%, #3a1013 66%, #151113 100%);
-  box-shadow: 0 14px 45px rgba(229, 37, 31, 0.25);
+  box-shadow: 0 0 38px rgba(220, 38, 38, 0.3), 0 8px 26px rgba(163, 23, 27, 0.25);
 }
 
 /* garis miring */
@@ -40,7 +39,7 @@
   position: absolute;
   top: -20%;
   left: 68%;
-  width: 100px;
+  width: 60px;
   height: 140%;
   transform: skewX(-18deg);
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.18) 65%, rgba(255, 255, 255, 0.07) 65%);
@@ -54,62 +53,62 @@
 
 /* ===== Logo ===== */
 .lk-banner-ikon {
-  width: 128px;
-  height: 128px;
+  width: 74px;
+  height: 74px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: #85211f;
-  border: 3px solid rgba(255, 255, 255, 0.7);
+  border: 2px solid rgba(255, 255, 255, 0.7);
   color: #fff;
 }
 
 .lk-banner-ikon svg {
-  width: 64px;
-  height: 64px;
+  width: 38px;
+  height: 38px;
 }
 
 /* ===== Tulisan ===== */
 .lk-judul {
   margin: 0;
   font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 48px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -1px;
+  font-size: 31px;
+  font-weight: 700;
+  line-height: 1.2;
   color: #fff;
 }
 
 .lk-subjudul {
-  margin: 12px 0 0;
-  font-size: 18px;
-  color: #f1dede;
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f3dcdc;
 }
 
 /* ===== Tombol ===== */
 .lk-banner-aksi {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   margin-left: auto;
 }
 
 .lk-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  height: 54px;
-  padding: 0 28px;
+  gap: 7px;
+  height: 36px;
+  padding: 0 18px;
   border-radius: 999px;
   font-family: 'DM Sans', sans-serif;
-  font-size: 17px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
 
 .lk-btn svg {
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 16px;
 }
 
 .lk-btn-excel {
@@ -133,8 +132,9 @@
 .lk-table-card {
   overflow-x: auto;
   border: 1px solid #2d2d33;
-  border-radius: 30px;
-  background: #1b1a1e;
+  border-radius: 17px;
+  background: rgba(25, 25, 28, 0.94);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
 
 .lk-table {
@@ -143,18 +143,18 @@
 }
 
 .lk-table th {
-  padding: 24px;
+  padding: 12px 14px;
   background: #242327;
   color: #a9a3a2;
-  font-size: 15px;
+  font-size: 10px;
   font-weight: 500;
   text-align: left;
   border-bottom: 1px solid #3a393f;
 }
 
 .lk-table td {
-  padding: 28px 24px;
-  font-size: 15px;
+  padding: 12px 14px;
+  font-size: 11px;
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid #2d2d33;
@@ -166,7 +166,7 @@
 
 .lk-table td strong {
   font-family: 'Bricolage Grotesque', sans-serif;
-  font-size: 16px;
+  font-size: 12px;
 }
 
 /* kolom Jumlah dan Nominal rata tengah */
@@ -179,17 +179,17 @@
 
 .lk-gratis {
   display: inline-block;
-  padding: 4px 14px;
+  padding: 3px 10px;
   border: 1px solid #7fdd8c;
   border-radius: 999px;
   background: rgba(76, 199, 111, 0.16);
   color: #7fdd8c;
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 700;
 }
 
 .lk-table td.lk-kosong {
-  padding: 90px 20px;
+  padding: 50px 20px;
   text-align: center;
   color: #a9a3a2;
 }
@@ -201,4 +201,18 @@
   height: 0;
   border: 0;
   visibility: hidden;
+}
+
+/* ===== Tablet ===== */
+@media (max-width: 900px) {
+  .lk-judul { font-size: 26px; }
+}
+
+/* ===== HP ===== */
+@media (max-width: 700px) {
+  .lk-banner { padding: 12px; gap: 10px; }
+  .lk-banner-ikon { display: none; }
+  .lk-judul { font-size: 20px; }
+  .lk-subjudul { font-size: 11px; }
+  .lk-banner-aksi { margin-left: 0; }
 }

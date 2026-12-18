@@ -124,10 +124,21 @@ export default function KatalogMakanan({ namaMitra }) {
   const [errorMuat, setErrorMuat] = useState('');
   const [menyimpan, setMenyimpan] = useState(false);
 
+  // notifikasi (toast) di pojok kanan atas
+  const [toast, setToast] = useState(null);
+  const showToast = (message, type = 'sukses') => setToast({ message, type });
+
   const [vaForm, setVaForm] = useState(vaAwal);
   const [qris, setQris] = useState(null);
   const [qrisInputKey, setQrisInputKey] = useState(0);
   const [errorBayar, setErrorBayar] = useState('');
+
+  // toast hilang sendiri setelah 3 detik
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 5000);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   // ambil makanan milik Mitra ini dari database
   const muatMakanan = async () => {
@@ -315,15 +326,22 @@ export default function KatalogMakanan({ namaMitra }) {
       gambar
     };
 
+    const modeEdit = editId !== null;
+
     setMenyimpan(true);
     try {
-      await panggilApi(editId !== null ? `${API_MAKANAN}/${editId}` : API_MAKANAN, {
-        method: editId !== null ? 'PUT' : 'POST',
+      await panggilApi(modeEdit ? `${API_MAKANAN}/${editId}` : API_MAKANAN, {
+        method: modeEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
       await muatMakanan();
       tutupModal();
+      showToast(
+        modeEdit
+          ? `"${data.nama_makanan}" berhasil diperbarui`
+          : `"${data.nama_makanan}" berhasil ditambahkan`
+      );
     } catch (err) {
       setError(pesanError(err));
     } finally {
@@ -332,6 +350,7 @@ export default function KatalogMakanan({ namaMitra }) {
   };
 
   const konfirmasiHapus = async () => {
+    const namaDihapus = itemHapus.makanan;
     try {
       await panggilApi(
         `${API_MAKANAN}/${itemHapus.id}?nama_usaha=${encodeURIComponent(namaMitra)}`,
@@ -339,6 +358,7 @@ export default function KatalogMakanan({ namaMitra }) {
       );
       await muatMakanan();
       tutupModal();
+      showToast(`"${namaDihapus}" berhasil dihapus`);
     } catch (err) {
       setError(pesanError(err));
     }
@@ -548,6 +568,16 @@ export default function KatalogMakanan({ namaMitra }) {
               <button type="button" onClick={konfirmasiHapus} className="km-btn km-btn-konfirmasi">Ya, Hapus</button>
             </div>
           </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className={`km-toast km-toast-${toast.type}`} role="status" aria-live="polite">
+          <span className="km-toast-icon">{toast.type === 'sukses' ? '✓' : '✕'}</span>
+          <span className="km-toast-teks">{toast.message}</span>
+          <button type="button" className="km-toast-tutup" onClick={() => setToast(null)} aria-label="Tutup notifikasi">
+            ×
+          </button>
         </div>
       )}
     </div>
