@@ -4,8 +4,7 @@ import "./DataPenggunaAdmin.css"; // latar, font, dan navbar bersama
 import "./DataMakananAdmin.css";
 import AdminProfile from "./AdminProfile";
 
-const MAKANAN_KEY = "surplus_makanan";
-const KLAIM_KEY = "surplus_klaim";
+const API_ADMIN_MAKANAN = "http://localhost:3000/api/admin/makanan";
 
 /* ---------- Ikon ---------- */
 
@@ -72,47 +71,30 @@ function IkonHapus() {
 
 /* ---------- Data ---------- */
 
-// Membaca data makanan dari localStorage
-const bacaMakanan = () => {
-  try {
-    const data = JSON.parse(localStorage.getItem(MAKANAN_KEY) || "[]");
+// Normalisasi data makanan yang diterima dari API MySQL.
+const normalisasiMakanan = (daftar) => {
+  if (!Array.isArray(daftar)) return [];
 
-    if (!Array.isArray(data)) return [];
+  return daftar.map((item) => {
+    const jumlah = Number(item.jumlah ?? item.porsi ?? 0);
 
-    return data.map((item, index) => {
-      const jumlah = Number(item.porsi ?? item.jumlah ?? 0);
-
-      return {
-        ...item,
-        id: item.id ?? `makanan-${index}`,
-        nama: item.makanan || item.nama || "-",
-        mitra:
-          item.restoran ||
-          item.namaMitra ||
-          item.namaRestoran ||
-          item.namaUsaha ||
-          "-",
-        harga: item.harga ?? "Gratis",
-        jumlah,
-        ketersediaan: `${jumlah} porsi`,
-        alamat: item.alamat || "-",
-      };
-    });
-  } catch (error) {
-    console.error("Gagal membaca data makanan:", error);
-    return [];
-  }
-};
-
-// Membaca data klaim
-const bacaKlaim = () => {
-  try {
-    const data = JSON.parse(localStorage.getItem(KLAIM_KEY) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    console.error("Gagal membaca data klaim:", error);
-    return [];
-  }
+    return {
+      ...item,
+      id: item.id,
+      nama: item.nama || item.nama_makanan || item.makanan || "-",
+      mitra:
+        item.mitra ||
+        item.nama_usaha ||
+        item.restoran ||
+        item.namaRestoran ||
+        "-",
+      harga: item.harga ?? 0,
+      jumlah,
+      tersalurkan: Number(item.tersalurkan ?? item.totalTersalurkan ?? 0),
+      ketersediaan: `${jumlah} porsi`,
+      alamat: item.alamat || item.lokasi || "-",
+    };
+  });
 };
 
 // Format harga makanan
@@ -137,8 +119,8 @@ const formatHarga = (harga) => {
 /* ---------- Komponen ---------- */
 
 function DashboardMakanan() {
-  const [makanan, setMakanan] = useState(() => bacaMakanan());
-  const [klaim, setKlaim] = useState(() => bacaKlaim());
+  const [makanan, setMakanan] = useState([]);
+  const [memuat, setMemuat] = useState(true);
   const [pencarian, setPencarian] = useState("");
   const [pesan, setPesan] = useState("");
 
@@ -155,44 +137,51 @@ function DashboardMakanan() {
 
   const location = useLocation();
 
-  // Menghitung porsi dari klaim yang sudah selesai
-  const hitungTersalurkan = (item) => {
-    return klaim
-      .filter(
-        (data) =>
-          String(data.idMakanan) === String(item.id) &&
-          String(data.status).toLowerCase().trim() === "selesai"
-      )
-      .reduce((total, data) => total + Number(data.jumlah || 0), 0);
+  // Mengambil makanan dan total porsi berstatus Selesai dari database MySQL.
+  const muatMakanan = async (tampilkanError = true) => {
+    try {
+      const response = await fetch(API_ADMIN_MAKANAN);
+      const hasil = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          hasil.message || "Gagal mengambil data makanan dari database."
+        );
+      }
+
+      setMakanan(normalisasiMakanan(hasil));
+      return true;
+    } catch (error) {
+      console.error("Gagal mengambil data makanan Admin:", error);
+      if (tampilkanError) {
+        setPesan(error.message || "Gagal mengambil data makanan dari database.");
+      }
+      return false;
+    } finally {
+      setMemuat(false);
+    }
   };
 
-  // Menyimpan perubahan data makanan
-  const simpanMakanan = (daftar) => {
-    localStorage.setItem(MAKANAN_KEY, JSON.stringify(daftar));
-    setMakanan(bacaMakanan());
-    window.dispatchEvent(new Event("surplus-food-updated"));
-  };
+  // Nilai tersalurkan dihitung oleh query database berdasarkan klaim berstatus Selesai.
+  const hitungTersalurkan = (item) => Number(item.tersalurkan || 0);
 
-  // Memperbarui data makanan dan klaim
+  // Memuat ulang data ketika halaman dibuka atau data terkait berubah.
   useEffect(() => {
-    const muatMakanan = () => setMakanan(bacaMakanan());
-    const muatKlaim = () => setKlaim(bacaKlaim());
-
-    const muatSemua = () => {
-      muatMakanan();
-      muatKlaim();
+    const muatUlang = () => {
+      void muatMakanan();
     };
 
-    window.addEventListener("storage", muatSemua);
-    window.addEventListener("surplus-food-updated", muatMakanan);
-    window.addEventListener("surplus-makanan-updated", muatMakanan);
-    window.addEventListener("surplus-claims-updated", muatKlaim);
+    void muatMakanan();
+    window.addEventListener("storage", muatUlang);
+    window.addEventListener("surplus-food-updated", muatUlang);
+    window.addEventListener("surplus-makanan-updated", muatUlang);
+    window.addEventListener("surplus-claims-updated", muatUlang);
 
     return () => {
-      window.removeEventListener("storage", muatSemua);
-      window.removeEventListener("surplus-food-updated", muatMakanan);
-      window.removeEventListener("surplus-makanan-updated", muatMakanan);
-      window.removeEventListener("surplus-claims-updated", muatKlaim);
+      window.removeEventListener("storage", muatUlang);
+      window.removeEventListener("surplus-food-updated", muatUlang);
+      window.removeEventListener("surplus-makanan-updated", muatUlang);
+      window.removeEventListener("surplus-claims-updated", muatUlang);
     };
   }, []);
 
@@ -213,7 +202,7 @@ function DashboardMakanan() {
         item.alamat,
       ].some((nilai) => String(nilai).toLowerCase().includes(keyword))
     );
-  }, [makanan, klaim, pencarian]);
+  }, [makanan, pencarian]);
 
   // Tombol Esc menutup kotak konfirmasi hapus atau form edit
   useEffect(() => {
@@ -237,28 +226,32 @@ function DashboardMakanan() {
     setHapusTarget(item);
   };
 
-  // Dijalankan ketika admin menekan "Hapus" di kotak konfirmasi
-  const konfirmasiHapus = () => {
+  // Dijalankan ketika admin menekan "Hapus" di kotak konfirmasi.
+  // Penghapusan dilakukan melalui API agar perubahan tersimpan di MySQL.
+  const konfirmasiHapus = async () => {
     if (!hapusTarget) return;
 
     try {
-      const daftarAsli = JSON.parse(
-        localStorage.getItem(MAKANAN_KEY) || "[]"
+      const response = await fetch(
+        `${API_ADMIN_MAKANAN}/${encodeURIComponent(hapusTarget.id)}`,
+        { method: "DELETE" }
       );
+      const hasil = await response.json().catch(() => ({}));
 
-      const daftarBaru = daftarAsli.filter(
-        (item, index) =>
-          String(item.id ?? `makanan-${index}`) !== String(hapusTarget.id)
-      );
+      if (!response.ok) {
+        throw new Error(hasil.message || "Gagal menghapus data makanan.");
+      }
 
-      simpanMakanan(daftarBaru);
-      setPesan("Data makanan berhasil dihapus.");
+      const berhasilMuat = await muatMakanan(false);
+      if (berhasilMuat) {
+        setPesan("Data makanan berhasil dihapus.");
+      }
     } catch (error) {
       console.error("Gagal menghapus data makanan:", error);
-      setPesan("Gagal menghapus data makanan.");
+      setPesan(error.message || "Gagal menghapus data makanan.");
+    } finally {
+      setHapusTarget(null);
     }
-
-    setHapusTarget(null);
   };
 
   // Klik tombol Edit: buka form edit sendiri (bukan window.prompt)
@@ -279,8 +272,8 @@ function DashboardMakanan() {
     setPesan("");
   };
 
-  // Menyimpan perubahan data makanan yang disediakan Mitra
-  const simpanEdit = (event) => {
+  // Menyimpan perubahan data makanan melalui API MySQL.
+  const simpanEdit = async (event) => {
     event.preventDefault();
 
     const nama = formEdit.nama.trim();
@@ -304,41 +297,47 @@ function DashboardMakanan() {
 
     if (
       String(formEdit.jumlah).trim() === "" ||
-      !Number.isFinite(jumlah) ||
+      !Number.isInteger(jumlah) ||
       jumlah < 0
     ) {
-      setGalat("Jumlah makanan harus berupa angka 0 atau lebih.");
+      setGalat("Jumlah makanan harus berupa bilangan bulat 0 atau lebih.");
       return;
     }
 
-    const daftarAsli = JSON.parse(localStorage.getItem(MAKANAN_KEY) || "[]");
+    try {
+      const response = await fetch(
+        `${API_ADMIN_MAKANAN}/${encodeURIComponent(editTarget.id)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nama_makanan: nama,
+            harga,
+            jumlah,
+            lokasi: alamat,
+          }),
+        }
+      );
 
-    const indexMakanan = daftarAsli.findIndex(
-      (data, index) =>
-        String(data.id ?? `makanan-${index}`) === String(editTarget.id)
-    );
+      const hasil = await response.json().catch(() => ({}));
 
-    if (indexMakanan === -1) {
-      setGalat("Data makanan tidak ditemukan.");
-      setMakanan(bacaMakanan());
-      return;
+      if (!response.ok) {
+        throw new Error(hasil.message || "Gagal memperbarui data makanan.");
+      }
+
+      const berhasilMuat = await muatMakanan(false);
+      if (!berhasilMuat) {
+        throw new Error("Data tersimpan, tetapi daftar makanan gagal dimuat ulang.");
+      }
+
+      setEditTarget(null);
+      setGalat("");
+      setPesan("Data makanan berhasil diperbarui.");
+      window.dispatchEvent(new Event("surplus-food-updated"));
+    } catch (error) {
+      console.error("Gagal memperbarui data makanan:", error);
+      setGalat(error.message || "Gagal menyimpan perubahan data makanan.");
     }
-
-    const dataLama = daftarAsli[indexMakanan];
-
-    daftarAsli[indexMakanan] = {
-      ...dataLama,
-      makanan: nama,
-      nama,
-      harga,
-      porsi: jumlah,
-      jumlah,
-      alamat,
-    };
-
-    simpanMakanan(daftarAsli);
-    setEditTarget(null);
-    setPesan("Data makanan berhasil diperbarui.");
   };
 
   const menu = [
@@ -484,9 +483,11 @@ function DashboardMakanan() {
                 ) : (
                   <tr>
                     <td colSpan="7" className="makanan-empty">
-                      {makanan.length === 0
-                        ? "Belum ada data makanan dari Mitra."
-                        : "Data makanan tidak ditemukan."}
+                      {memuat
+                        ? "Memuat data makanan..."
+                        : makanan.length === 0
+                          ? "Belum ada data makanan dari Mitra."
+                          : "Data makanan tidak ditemukan."}
                     </td>
                   </tr>
                 )}
