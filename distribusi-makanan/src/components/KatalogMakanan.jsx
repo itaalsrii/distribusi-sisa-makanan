@@ -3,7 +3,7 @@ import './KatalogMakanan.css';
 
 const API_MAKANAN = 'http://localhost:3000/api/makanan';
 const KEY_MAKANAN = 'surplus_makanan';
-const KEY_KLAIM = 'surplus_klaim';
+const API_KLAIM_MITRA = 'http://localhost:3000/api/klaim/mitra';
 const KEY_PEMBAYARAN = 'surplus_pembayaran';
 const MAKS_FOTO = 2 * 1024 * 1024; // 2MB
 const OPSI_KATEGORI = ['Makanan Berat', 'Makanan Ringan', 'Roti & Kue', 'Minuman', 'Lainnya'];
@@ -37,7 +37,7 @@ const kunciMitra = (nama) => String(nama || '').trim().toLowerCase();
 // porsi yang sudah diklaim
 const hitungTerklaim = (klaim, idMakanan) =>
   klaim
-    .filter((k) => k.idMakanan === idMakanan && k.status !== 'Ditolak')
+    .filter((k) => String(k.idMakanan) === String(idMakanan) && k.status !== 'Ditolak')
     .reduce((total, k) => total + Number(k.jumlah || 0), 0);
 
 // ubah bentuk data database jadi bentuk yang dipakai tampilan
@@ -113,7 +113,7 @@ function IkonMakanan() {
 
 export default function KatalogMakanan({ namaMitra }) {
   const [makananMitra, setMakananMitra] = useState([]);
-  const [semuaKlaim, setSemuaKlaim] = useState(() => bacaList(KEY_KLAIM));
+  const [semuaKlaim, setSemuaKlaim] = useState([]);
   const [modal, setModal] = useState(null); // null | 'form' | 'hapus' | 'bayar'
   const [editId, setEditId] = useState(null);
   const [itemHapus, setItemHapus] = useState(null);
@@ -157,16 +157,31 @@ export default function KatalogMakanan({ namaMitra }) {
     muatMakanan();
   }, [namaMitra]);
 
-  // klaim baru dari halaman penerima ikut mengubah sisa stok
+  // Ambil klaim milik Mitra dari MySQL agar hitungan stok tidak bergantung localStorage.
   useEffect(() => {
-    const muat = () => setSemuaKlaim(bacaList(KEY_KLAIM));
-    window.addEventListener('storage', muat);
-    window.addEventListener('surplus-claims-updated', muat);
-    return () => {
-      window.removeEventListener('storage', muat);
-      window.removeEventListener('surplus-claims-updated', muat);
+    if (!namaMitra) return undefined;
+
+    let masihAktif = true;
+    const muatKlaim = async () => {
+      try {
+        const rows = await panggilApi(
+          `${API_KLAIM_MITRA}?nama_usaha=${encodeURIComponent(namaMitra)}`
+        );
+        if (masihAktif && Array.isArray(rows)) setSemuaKlaim(rows);
+      } catch (err) {
+        console.error('Gagal memuat klaim Mitra:', err);
+      }
     };
-  }, []);
+
+    const muatUlang = () => { void muatKlaim(); };
+    void muatKlaim();
+    window.addEventListener('surplus-claims-updated', muatUlang);
+
+    return () => {
+      masihAktif = false;
+      window.removeEventListener('surplus-claims-updated', muatUlang);
+    };
+  }, [namaMitra]);
 
   const berbayar = form.jenis === OPSI_JENIS[1];
 
@@ -307,7 +322,7 @@ export default function KatalogMakanan({ namaMitra }) {
       return;
     }
     if (editId !== null) {
-      const terklaim = hitungTerklaim(bacaList(KEY_KLAIM), editId);
+      const terklaim = hitungTerklaim(semuaKlaim, editId);
       if (Number(form.porsi) < terklaim) {
         setError(`Total porsi tidak boleh kurang dari ${terklaim}, karena sudah diklaim penerima.`);
         return;
