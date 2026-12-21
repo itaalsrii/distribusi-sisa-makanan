@@ -20,7 +20,8 @@ const SKALA_FORM = "0.9";
 
 // lebar minimal tiap kartu makanan. makin kecil angkanya, makin banyak kolom per baris
 // contoh: "260px" (3 kolom seperti desain), "340px" (kartu lebih besar), "400px" (lebih besar lagi)
-const LEBAR_MIN_KARTU = "340px";
+const LEBAR_MIN_KARTU = "240px";
+const LEBAR_MAKS_KARTU = "290px";
 
 const BANKS = ["BCA", "BNI", "BRI", "Mandiri"];
 
@@ -45,6 +46,7 @@ const bacaData = (key) => {
     return [];
   }
 };
+
 
 // Pengaturan QRIS/Virtual Account sementara masih mengikuti penyimpanan lama
 // Katalog Mitra sampai endpoint pembayaran dipindahkan ke backend.
@@ -171,6 +173,44 @@ const normalisasiNomor = (nomor) => {
   return `0${digit}`;
 };
 
+// Mengambil jam batas pengambilan dari kolom `jam` (TIME) atau teks `batas`.
+const ambilJamBatas = (item) => {
+  const nilai = String(item?.jam || item?.batas || "").trim();
+  const cocok = nilai.match(/(?:^|[^\d])([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?/);
+  if (!cocok) return null;
+
+  return {
+    jam: Number(cocok[1]),
+    menit: Number(cocok[2]),
+    detik: Number(cocok[3] || 0),
+  };
+};
+
+// Seluruh perbandingan waktu memakai zona waktu WIB (Asia/Jakarta).
+const sudahLewatBatasPengambilan = (item, sekarang = new Date()) => {
+  const batas = ambilJamBatas(item);
+  if (!batas) return false; // Jika jam belum diatur, makanan tetap ditampilkan.
+
+  const bagianWIB = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(sekarang);
+
+  const ambilBagian = (jenis) =>
+    Number(bagianWIB.find((bagian) => bagian.type === jenis)?.value || 0);
+
+  const detikSekarang =
+    ambilBagian("hour") * 3600 +
+    ambilBagian("minute") * 60 +
+    ambilBagian("second");
+  const detikBatas = batas.jam * 3600 + batas.menit * 60 + batas.detik;
+
+  return detikSekarang >= detikBatas;
+};
+
 function LogoMakanan() {
   return (
     <svg viewBox="0 0 48 48" fill="none" aria-label="Logo Surplus">
@@ -222,6 +262,7 @@ export default function Penerima() {
   const [detailMakanan, setDetailMakanan] = useState(null);
   const [daftarKlaim, setDaftarKlaim] = useState([]);
   const [totalKlaimPerMakanan, setTotalKlaimPerMakanan] = useState({});
+  const [waktuSekarang, setWaktuSekarang] = useState(() => new Date());
   const [makananMitra, setMakananMitra] = useState([]);
   const [makananLoading, setMakananLoading] = useState(true);
   const [makananError, setMakananError] = useState("");
@@ -253,7 +294,8 @@ export default function Penerima() {
   // kartu makanan: jumlah kolom menyesuaikan lebar layar (jarak antar kartu ada di Penerima.css)
   const gridStyle = {
     display: "grid",
-    gridTemplateColumns: `repeat(auto-fill, minmax(${LEBAR_MIN_KARTU}, 1fr))`,
+    gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${LEBAR_MIN_KARTU}), min(100%, ${LEBAR_MAKS_KARTU})))`,
+    justifyContent: "start",
   };
 
   const muatMakananDariDatabase = async () => {
@@ -284,6 +326,7 @@ export default function Penerima() {
       if (!Array.isArray(hasil)) {
         throw new Error("Format rekap klaim dari server tidak sesuai.");
       }
+
       const rekap = {};
       hasil.forEach((item) => {
         rekap[String(item.idMakanan)] = Number(item.totalDiklaim || 0);
@@ -322,6 +365,53 @@ export default function Penerima() {
     };
   }, []);
 
+  // Perbarui waktu pada pergantian menit agar makanan otomatis hilang tepat
+  // setelah batas pengambilan terlewati. Saat tab kembali aktif, cek ulang WIB.
+  useEffect(() => {
+    let timerId;
+
+    const jadwalkanPembaruan = () => {
+      const sekarang = new Date();
+      setWaktuSekarang(sekarang);
+
+      const menitBerikutnya = new Date(sekarang);
+      menitBerikutnya.setSeconds(0, 0);
+      menitBerikutnya.setMinutes(menitBerikutnya.getMinutes() + 1);
+
+      timerId = window.setTimeout(
+        jadwalkanPembaruan,
+        Math.max(250, menitBerikutnya.getTime() - Date.now())
+      );
+    };
+
+    const periksaSaatTabAktif = () => {
+      if (document.visibilityState === "visible") {
+        window.clearTimeout(timerId);
+        jadwalkanPembaruan();
+      }
+    };
+
+    jadwalkanPembaruan();
+    document.addEventListener("visibilitychange", periksaSaatTabAktif);
+
+    return () => {
+      window.clearTimeout(timerId);
+      document.removeEventListener("visibilitychange", periksaSaatTabAktif);
+    };
+  }, []);
+
+  // Tutup modal detail/form apabila batas waktu makanan terlewati saat modal terbuka.
+  useEffect(() => {
+    if (detailMakanan && sudahLewatBatasPengambilan(detailMakanan, waktuSekarang)) {
+      setDetailMakanan(null);
+    }
+
+    if (makananDipilih && sudahLewatBatasPengambilan(makananDipilih, waktuSekarang)) {
+      setModalKlaimTerbuka(false);
+      setMakananDipilih(null);
+    }
+  }, [waktuSekarang, detailMakanan, makananDipilih]);
+
   const sisaPorsi = (item) => {
     const terpakai = Number(totalKlaimPerMakanan[String(item.id)] || 0);
     return Math.max(0, Number(item.porsi || 0) - terpakai);
@@ -340,7 +430,13 @@ export default function Penerima() {
       kategoriFilter === "Semua kategori" ||
       ambilKategoriMakanan(item).toLocaleLowerCase("id-ID") ===
         kategoriFilter.toLocaleLowerCase("id-ID");
-    return cocokCari && cocokFilter && cocokKategori && sisaPorsi(item) > 0;
+    return (
+      cocokCari &&
+      cocokFilter &&
+      cocokKategori &&
+      sisaPorsi(item) > 0 &&
+      !sudahLewatBatasPengambilan(item, waktuSekarang)
+    );
   });
   // klaim yang ditampilkan di "Klaim saya": hanya yang nomor WA-nya sama dengan nomor yang dicek
   const klaimSaya = nomorAktif
@@ -403,6 +499,15 @@ export default function Penerima() {
   const konfirmasiKlaim = async (e) => {
     e.preventDefault();
     if (!makananDipilih) return;
+
+    // Cek ulang di saat tombol dikirim, bukan hanya saat kartu ditampilkan.
+    if (sudahLewatBatasPengambilan(makananDipilih, new Date())) {
+      alert("Batas pengambilan makanan ini sudah lewat. Silakan pilih makanan lain.");
+      setModalKlaimTerbuka(false);
+      setMakananDipilih(null);
+      setWaktuSekarang(new Date());
+      return;
+    }
 
     const pembayaran = makananGratis ? "Gratis" : metodePembayaran;
     const perluBukti = ["QRIS", "Virtual Account"].includes(pembayaran);
@@ -484,7 +589,7 @@ export default function Penerima() {
         throw new Error(hasil?.message || `Klaim gagal disimpan (HTTP ${response.status}).`);
       }
 
-      // Ambil ulang klaim dan rekap stok dari MySQL setelah berhasil disimpan.
+      // Ambil ulang riwayat dan rekap stok dari MySQL setelah klaim berhasil.
       await Promise.all([
         muatKlaimBerdasarkanWhatsApp(whatsapp.trim()),
         muatRekapKlaimDariDatabase(),
@@ -523,7 +628,7 @@ export default function Penerima() {
       alert("Gagal menyalin. Silakan salin nomor secara manual.");
     }
   };
-  // tiap buka "Klaim saya" selalu minta nomor WA lagi
+  // Tiap buka "Klaim saya" selalu meminta nomor WhatsApp lagi.
   const lihatKlaimSaya = () => {
     setDaftarKlaim([]);
     setNomorCek("");
@@ -531,6 +636,7 @@ export default function Penerima() {
     setPesanCek("");
     setModalDaftarTerbuka(true);
   };
+
   const cekKlaim = async (e) => {
     e.preventDefault();
     const nomor = normalisasiNomor(nomorCek);
@@ -538,6 +644,7 @@ export default function Penerima() {
       setPesanCek("Masukkan nomor WhatsApp yang valid.");
       return;
     }
+
     try {
       await muatKlaimBerdasarkanWhatsApp(nomor);
       setPesanCek("");
