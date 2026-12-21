@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import './PengajuanPenerima.css';
 
-const KEY_KLAIM = 'surplus_klaim';
+const API_KLAIM_MITRA = 'http://localhost:3000/api/klaim/mitra';
+const API_UBAH_KLAIM = 'http://localhost:3000/api/klaim';
 const OPSI_STATUS = ['Diproses', 'Siap Diambil/Dikirim', 'Selesai'];
 
 const kelasStatus = {
   'Menunggu Konfirmasi': 'pp-warna-warning',
+  Disetujui: 'pp-warna-info',
   Diproses: 'pp-warna-warning',
   'Siap Diambil/Dikirim': 'pp-warna-info',
   Selesai: 'pp-warna-success',
@@ -15,97 +17,168 @@ const kelasStatus = {
 const kelasPembayaran = {
   'Menunggu Verifikasi': 'pp-warna-warning',
   Terverifikasi: 'pp-warna-success',
-  Ditolak: 'pp-warna-primary'
+  Ditolak: 'pp-warna-primary',
+  'Tidak Memerlukan Pembayaran Online': 'pp-warna-muted'
 };
 
-function bacaKlaim() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY_KLAIM) || '[]');
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
+function formatTanggal(waktuKlaim) {
+  if (!waktuKlaim) return '-';
 
-const samaNama = (a, b) =>
-  String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  // MySQL mengirim DATETIME sebagai string, misalnya 2026-12-18 14:30:00.
+  const tanggal = String(waktuKlaim).slice(0, 10);
+  const cocok = tanggal.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!cocok) return '-';
 
-// tanggal diambil dari id klaim
-function formatTanggal(id) {
-  const waktu = parseInt(String(id).split('-')[0], 10);
-  if (!waktu) return '-';
-  const d = new Date(waktu);
-  return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`;
+  return `${cocok[3]}/${cocok[2]}/${cocok[1]}`;
 }
 
 function formatHarga(klaim) {
-  const total = Number(klaim.harga || 0) * Number(klaim.jumlah || 1);
+  const total = klaim.totalHarga != null
+    ? Number(klaim.totalHarga)
+    : Number(klaim.harga || 0) * Number(klaim.jumlah || 1);
+
   return total === 0 ? 'Gratis' : `Rp ${total.toLocaleString('id-ID')}`;
 }
 
-const metodeAmbil = (k) => k.metodePengambilan || k.metode || '-';
-const metodeBayar = (k) => k.metodePembayaran || (Number(k.harga || 0) === 0 ? 'Gratis' : k.metode || '-');
-const perluVerifikasi = (k) => ['QRIS', 'Virtual Account'].includes(metodeBayar(k));
+const metodeAmbil = (klaim) =>
+  klaim.metodePengambilan || klaim.metode || '-';
+
+const metodeBayar = (klaim) =>
+  klaim.metodePembayaran ||
+  (Number(klaim.harga || 0) === 0 ? 'Gratis' : klaim.metode || '-');
+
+const perluVerifikasi = (klaim) =>
+  ['QRIS', 'Virtual Account'].includes(metodeBayar(klaim));
 
 export default function PengajuanPenerima({ namaMitra }) {
-  const [semuaKlaim, setSemuaKlaim] = useState(bacaKlaim);
+  const [semuaKlaim, setSemuaKlaim] = useState([]);
   const [buktiTerbuka, setBuktiTerbuka] = useState(null);
+  const [sedangMemuat, setSedangMemuat] = useState(true);
+  const [pesanError, setPesanError] = useState('');
+  const [klaimDiperbarui, setKlaimDiperbarui] = useState([]);
 
-  // update otomatis kalau halaman penerima menambah klaim baru
+  // Semua data pengajuan dibaca langsung dari tabel klaim melalui backend.
+  const ambilKlaim = useCallback(async () => {
+    if (!namaMitra || !String(namaMitra).trim()) {
+      setSemuaKlaim([]);
+      setPesanError('Nama usaha Mitra tidak ditemukan. Silakan login ulang.');
+      setSedangMemuat(false);
+      return;
+    }
+
+    setSedangMemuat(true);
+    setPesanError('');
+
+    try {
+      const url = `${API_KLAIM_MITRA}?nama_usaha=${encodeURIComponent(String(namaMitra).trim())}`;
+      const response = await fetch(url);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Gagal mengambil data pengajuan.');
+      }
+
+      setSemuaKlaim(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error('Gagal mengambil pengajuan Mitra:', error);
+      setPesanError(error.message || 'Tidak dapat terhubung ke server.');
+    } finally {
+      setSedangMemuat(false);
+    }
+  }, [namaMitra]);
+
   useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === KEY_KLAIM) setSemuaKlaim(bacaKlaim());
+    ambilKlaim();
+
+    // Muat ulang jika data klaim berubah dari halaman lain pada aplikasi.
+    const onClaimsUpdated = () => ambilKlaim();
+    const onStorage = (event) => {
+      if (event.key === 'surplus_klaim') ambilKlaim();
     };
+
+    window.addEventListener('surplus-claims-updated', onClaimsUpdated);
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, []);
 
-  const klaimMitra = semuaKlaim
-    .filter((k) => samaNama(k.restoran, namaMitra))
-    .reverse();
+    return () => {
+      window.removeEventListener('surplus-claims-updated', onClaimsUpdated);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [ambilKlaim]);
 
-  const ubahKlaim = (id, perubahan) => {
-    const terbaru = bacaKlaim().map((k) => {
-      if (k.id !== id) return k;
-      // status yang sudah Selesai tidak boleh diubah lagi
-      if (k.status === 'Selesai' && 'status' in perubahan) return k;
-      return { ...k, ...perubahan };
-    });
-    localStorage.setItem(KEY_KLAIM, JSON.stringify(terbaru));
-    window.dispatchEvent(new Event('surplus-claims-updated'));
-    setSemuaKlaim(terbaru);
+  // Simpan perubahan status ke MySQL, termasuk status pembayaran.
+  const ubahKlaim = async (id, perubahan) => {
+    setKlaimDiperbarui((sebelumnya) => [...sebelumnya, id]);
+
+    const body = { nama_usaha: namaMitra };
+    if (Object.prototype.hasOwnProperty.call(perubahan, 'status')) {
+      body.status = perubahan.status;
+    }
+    if (Object.prototype.hasOwnProperty.call(perubahan, 'statusPembayaran')) {
+      body.status_pembayaran = perubahan.statusPembayaran;
+    }
+
+    try {
+      const response = await fetch(`${API_UBAH_KLAIM}/${encodeURIComponent(id)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Gagal memperbarui pengajuan.');
+      }
+
+      await ambilKlaim();
+      window.dispatchEvent(new Event('surplus-claims-updated'));
+      return true;
+    } catch (error) {
+      console.error('Gagal memperbarui klaim:', error);
+      window.alert(error.message || 'Tidak dapat memperbarui pengajuan.');
+      return false;
+    } finally {
+      setKlaimDiperbarui((sebelumnya) => sebelumnya.filter((item) => item !== id));
+    }
   };
 
-  const ubahStatus = (klaim, statusBaru) => {
-    if (klaim.status === 'Selesai') return;
+  const ubahStatus = async (klaim, statusBaru) => {
+    if (klaim.status === 'Selesai' || klaim.status === 'Ditolak') return;
 
     if (statusBaru === 'Selesai') {
       if (perluVerifikasi(klaim) && klaim.statusPembayaran !== 'Terverifikasi') {
         window.alert('Verifikasi pembayaran dulu sebelum pengajuan diselesaikan.');
         return;
       }
+
       const yakin = window.confirm(
         `Tandai pengajuan ${klaim.nama} sebagai Selesai? Status tidak bisa diubah lagi.`
       );
       if (!yakin) return;
     }
 
-    ubahKlaim(klaim.id, { status: statusBaru });
+    await ubahKlaim(klaim.id, { status: statusBaru });
   };
 
-  const verifikasiPembayaran = (id) => ubahKlaim(id, { statusPembayaran: 'Terverifikasi' });
+  const verifikasiPembayaran = async (id) => {
+    await ubahKlaim(id, { statusPembayaran: 'Terverifikasi' });
+  };
 
-  const tolakPembayaran = (klaim) => {
+  const tolakPembayaran = async (klaim) => {
     if (klaim.status === 'Selesai') return;
+
     const yakin = window.confirm(
       `Tolak pembayaran dari ${klaim.nama}? Klaim akan dibatalkan dan stok porsi dikembalikan.`
     );
     if (!yakin) return;
-    ubahKlaim(klaim.id, { statusPembayaran: 'Ditolak', status: 'Ditolak' });
+
+    await ubahKlaim(klaim.id, {
+      statusPembayaran: 'Ditolak',
+      status: 'Ditolak'
+    });
   };
 
   const buktiAdalahPdf =
-    buktiTerbuka && String(buktiTerbuka.buktiPembayaran).startsWith('data:application/pdf');
+    buktiTerbuka && String(buktiTerbuka.buktiPembayaran || '').startsWith('data:application/pdf');
 
   return (
     <div className="pp-page">
@@ -127,7 +200,7 @@ export default function PengajuanPenerima({ namaMitra }) {
           <table className="pp-table">
             <thead>
               <tr>
-                <th className="pp-th" style={{ width: '9%' }}>Hari & Tanggal</th>
+                <th className="pp-th" style={{ width: '9%' }}>Hari &amp; Tanggal</th>
                 <th className="pp-th" style={{ width: '13%' }}>Makanan</th>
                 <th className="pp-th" style={{ width: '13%' }}>Penerima</th>
                 <th className="pp-th" style={{ width: '15%' }}>Alamat</th>
@@ -138,88 +211,98 @@ export default function PengajuanPenerima({ namaMitra }) {
               </tr>
             </thead>
             <tbody>
-              {klaimMitra.length === 0 && (
+              {sedangMemuat ? (
+                <tr>
+                  <td colSpan={8} className="pp-td pp-kosong">Memuat data pengajuan...</td>
+                </tr>
+              ) : pesanError ? (
+                <tr>
+                  <td colSpan={8} className="pp-td pp-kosong">{pesanError}</td>
+                </tr>
+              ) : semuaKlaim.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="pp-td pp-kosong">
                     Belum ada pengajuan untuk {namaMitra}.
                   </td>
                 </tr>
-              )}
+              ) : (
+                semuaKlaim.map((klaim) => {
+                  const ditolak = klaim.status === 'Ditolak';
+                  const selesai = klaim.status === 'Selesai';
+                  const bayar = metodeBayar(klaim);
+                  const statusBayar = klaim.statusPembayaran || 'Menunggu Verifikasi';
+                  const opsi = OPSI_STATUS.includes(klaim.status)
+                    ? OPSI_STATUS
+                    : [klaim.status, ...OPSI_STATUS];
+                  const sedangUpdate = klaimDiperbarui.includes(klaim.id);
 
-              {klaimMitra.map((klaim) => {
-                const ditolak = klaim.status === 'Ditolak';
-                const selesai = klaim.status === 'Selesai';
-                const bayar = metodeBayar(klaim);
-                const statusBayar = klaim.statusPembayaran || 'Menunggu Verifikasi';
-                const opsi = OPSI_STATUS.includes(klaim.status)
-                  ? OPSI_STATUS
-                  : [klaim.status, ...OPSI_STATUS];
+                  return (
+                    <tr key={klaim.id} className={selesai ? 'pp-row-selesai' : ''}>
+                      <td className="pp-td">{formatTanggal(klaim.waktuKlaim)}</td>
+                      <td className="pp-td">
+                        {klaim.makanan || '-'}
+                        <div className="pp-muted">({klaim.jumlah} porsi)</div>
+                      </td>
+                      <td className="pp-td">
+                        <strong>{klaim.nama || '-'}</strong>
+                        <div className="pp-muted">{klaim.whatsapp || '-'}</div>
+                      </td>
+                      <td className="pp-td">{klaim.alamatPenerima || '-'}</td>
+                      <td className="pp-td">{metodeAmbil(klaim)}</td>
+                      <td className="pp-td">
+                        <div>{bayar}</div>
+                        {klaim.bankVA && <div className="pp-muted">Bank {klaim.bankVA}</div>}
 
-                return (
-                  <tr key={klaim.id} className={selesai ? 'pp-row-selesai' : ''}>
-                    <td className="pp-td">{formatTanggal(klaim.id)}</td>
-                    <td className="pp-td">
-                      {klaim.makanan}
-                      <div className="pp-muted">({klaim.jumlah} porsi)</div>
-                    </td>
-                    <td className="pp-td">
-                      <strong>{klaim.nama}</strong>
-                      <div className="pp-muted">{klaim.whatsapp}</div>
-                    </td>
-                    <td className="pp-td">{klaim.alamatPenerima || '-'}</td>
-                    <td className="pp-td">{metodeAmbil(klaim)}</td>
-                    <td className="pp-td">
-                      <div>{bayar}</div>
-                      {klaim.bankVA && <div className="pp-muted">Bank {klaim.bankVA}</div>}
-
-                      {perluVerifikasi(klaim) && (
-                        <>
-                          <span className={`pp-pill ${kelasPembayaran[statusBayar] || 'pp-warna-muted'}`}>
-                            {statusBayar}
-                          </span>
-                          <div className="pp-aksi-bayar">
-                            {klaim.buktiPembayaran && (
-                              <button type="button" className="pp-btn pp-btn-bukti" onClick={() => setBuktiTerbuka(klaim)}>
-                                Lihat Bukti
-                              </button>
-                            )}
-                            {statusBayar === 'Menunggu Verifikasi' && !ditolak && (
-                              <>
-                                <button type="button" className="pp-btn pp-btn-verifikasi" onClick={() => verifikasiPembayaran(klaim.id)}>
-                                  Verifikasi
+                        {perluVerifikasi(klaim) && (
+                          <>
+                            <span className={`pp-pill ${kelasPembayaran[statusBayar] || 'pp-warna-muted'}`}>
+                              {statusBayar}
+                            </span>
+                            <div className="pp-aksi-bayar">
+                              {klaim.buktiPembayaran && (
+                                <button type="button" className="pp-btn pp-btn-bukti" onClick={() => setBuktiTerbuka(klaim)}>
+                                  Lihat Bukti
                                 </button>
-                                {!selesai && (
-                                  <button type="button" className="pp-btn pp-btn-tolak" onClick={() => tolakPembayaran(klaim)}>
-                                    Tolak
+                              )}
+                              {statusBayar === 'Menunggu Verifikasi' && !ditolak && (
+                                <>
+                                  <button type="button" className="pp-btn pp-btn-verifikasi" disabled={sedangUpdate} onClick={() => verifikasiPembayaran(klaim.id)}>
+                                    Verifikasi
                                   </button>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        </>
-                      )}
-                    </td>
-                    <td className="pp-td">{formatHarga(klaim)}</td>
-                    <td className="pp-td">
-                      {selesai ? (
-                        <span className="pp-pill pp-pill-status pp-warna-success">✓ Selesai</span>
-                      ) : ditolak ? (
-                        <span className="pp-pill pp-pill-status pp-warna-primary">Ditolak</span>
-                      ) : (
-                        <select
-                          className={`pp-select ${kelasStatus[klaim.status] || ''}`}
-                          value={klaim.status}
-                          onChange={(e) => ubahStatus(klaim, e.target.value)}
-                        >
-                          {opsi.map((status) => (
-                            <option key={status} value={status}>{status}</option>
-                          ))}
-                        </select>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
+                                  {!selesai && (
+                                    <button type="button" className="pp-btn pp-btn-tolak" disabled={sedangUpdate} onClick={() => tolakPembayaran(klaim)}>
+                                      Tolak
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </td>
+                      <td className="pp-td">{formatHarga(klaim)}</td>
+                      <td className="pp-td">
+                        {selesai ? (
+                          <span className="pp-pill pp-pill-status pp-warna-success">✓ Selesai</span>
+                        ) : ditolak ? (
+                          <span className="pp-pill pp-pill-status pp-warna-primary">Ditolak</span>
+                        ) : (
+                          <select
+                            className={`pp-select ${kelasStatus[klaim.status] || ''}`}
+                            value={klaim.status}
+                            disabled={sedangUpdate}
+                            onChange={(e) => ubahStatus(klaim, e.target.value)}
+                          >
+                            {opsi.map((status) => (
+                              <option key={status} value={status}>{status}</option>
+                            ))}
+                          </select>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
