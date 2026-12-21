@@ -3,31 +3,30 @@ import { Link, useLocation } from "react-router-dom";
 import "./AdminDashboard.css";
 import AdminProfile from "./AdminProfile";
 
-const KEY_MAKANAN = "surplus_makanan";
-const KEY_AKUN = "surplus_accounts";
-const KEY_KLAIM = "surplus_klaim";
-
-const bacaData = (key) => {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch (error) {
-    console.error(`Gagal membaca ${key}:`, error);
-    return [];
-  }
-};
+const API_ADMIN_DASHBOARD = "http://localhost:3000/api/admin/dashboard";
 
 const normalisasi = (nilai) => String(nilai ?? "").trim().toLowerCase();
 
 const bacaTanggal = (item) => {
   const nilai =
-    item.waktuKlaim || item.tanggalKlaim || item.tanggal || item.createdAt;
+    item.waktuKlaim || item.waktu_klaim || item.tanggalKlaim || item.tanggal || item.createdAt;
 
   if (!nilai) return null;
 
-  const tanggal = new Date(nilai);
+  // MySQL mengirim DATETIME dengan format "YYYY-MM-DD HH:mm:ss".
+  // Ubah spasi menjadi T agar dibaca sebagai waktu lokal browser.
+  const tanggal = new Date(
+    nilai instanceof Date ? nilai : String(nilai).replace(" ", "T")
+  );
 
   return Number.isNaN(tanggal.getTime()) ? null : tanggal;
+};
+
+const formatTanggalKunci = (tanggal) => {
+  const tahun = tanggal.getFullYear();
+  const bulan = String(tanggal.getMonth() + 1).padStart(2, "0");
+  const hari = String(tanggal.getDate()).padStart(2, "0");
+  return `${tahun}-${bulan}-${hari}`;
 };
 
 // Kelas warna status aktivitas (kuning, hijau, merah)
@@ -126,9 +125,14 @@ function IkonPenerima() {
 function DashboardAdmin() {
   const location = useLocation();
 
-  const [makanan, setMakanan] = useState(() => bacaData(KEY_MAKANAN));
-  const [akun, setAkun] = useState(() => bacaData(KEY_AKUN));
-  const [klaim, setKlaim] = useState(() => bacaData(KEY_KLAIM));
+  // Semua statistik dan aktivitas dashboard sekarang berasal dari API MySQL.
+  const [dataDashboard, setDataDashboard] = useState({
+    totalMakanan: 0,
+    totalMitra: 0,
+    totalPenerima: 0,
+    aktivitas: [],
+    grafik: [],
+  });
 
   const menu = [
     { label: "Beranda", to: "/admin" },
@@ -137,106 +141,88 @@ function DashboardAdmin() {
     { label: "Laporan", to: "/admin/laporan" },
   ];
 
-  // Memuat ulang data ketika makanan, akun, atau klaim berubah
+  // Memuat dan memperbarui ringkasan langsung dari database melalui backend.
   useEffect(() => {
-    const muatData = () => {
-      setMakanan(bacaData(KEY_MAKANAN));
-      setAkun(bacaData(KEY_AKUN));
-      setKlaim(bacaData(KEY_KLAIM));
+    let masihAktif = true;
+
+    const muatData = async () => {
+      try {
+        const response = await fetch(API_ADMIN_DASHBOARD);
+        const hasil = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(hasil.message || "Gagal mengambil data dashboard admin");
+        }
+
+        if (!masihAktif) return;
+
+        setDataDashboard({
+          totalMakanan: Number(hasil.totalMakanan || 0),
+          totalMitra: Number(hasil.totalMitra || 0),
+          totalPenerima: Number(hasil.totalPenerima || 0),
+          aktivitas: Array.isArray(hasil.aktivitas) ? hasil.aktivitas : [],
+          grafik: Array.isArray(hasil.grafik) ? hasil.grafik : [],
+        });
+      } catch (error) {
+        console.error("Gagal memuat Dashboard Admin dari MySQL:", error);
+      }
     };
 
-    window.addEventListener("storage", muatData);
+    muatData();
+
+    // Memuat ulang data ketika halaman lain mengubah makanan atau klaim.
     window.addEventListener("surplus-food-updated", muatData);
     window.addEventListener("surplus-claims-updated", muatData);
+    window.addEventListener("surplus-dashboard-updated", muatData);
 
     return () => {
-      window.removeEventListener("storage", muatData);
+      masihAktif = false;
       window.removeEventListener("surplus-food-updated", muatData);
       window.removeEventListener("surplus-claims-updated", muatData);
+      window.removeEventListener("surplus-dashboard-updated", muatData);
     };
   }, []);
 
-  // Total Makanan Surplus: jumlah porsi yang disediakan Mitra
-  const totalMakanan = useMemo(() => {
-    return makanan.reduce((total, item) => {
-      const jumlah = Number(item.porsi ?? item.jumlah ?? 0);
-      return total + (Number.isFinite(jumlah) ? Math.max(0, jumlah) : 0);
-    }, 0);
-  }, [makanan]);
+  const totalMakanan = dataDashboard.totalMakanan;
+  const totalMitra = dataDashboard.totalMitra;
+  const totalPenerima = dataDashboard.totalPenerima;
 
-  // Total Mitra berdasarkan akun dengan role Mitra
-  const totalMitra = useMemo(() => {
-    const mitraUnik = new Set();
-
-    akun.forEach((item, index) => {
-      const role = normalisasi(item.role || item.peran || item.jenisAkun);
-
-      if (role !== "mitra") return;
-
-      const identitas =
-        item.id ??
-        item.email ??
-        item.username ??
-        item.namaRestoran ??
-        item.restoran ??
-        `mitra-${index}`;
-
-      mitraUnik.add(normalisasi(identitas));
-    });
-
-    return mitraUnik.size;
-  }, [akun]);
-
-  // Total Penerima Manfaat berdasarkan penerima unik yang pernah klaim
-  const totalPenerima = useMemo(() => {
-    const penerimaUnik = new Set();
-
-    klaim.forEach((item) => {
-      const whatsapp = normalisasi(item.whatsapp || item.noWhatsapp);
-      const nama = normalisasi(item.nama || item.penerima);
-
-      if (whatsapp) {
-        penerimaUnik.add(`wa:${whatsapp}`);
-      } else if (nama && nama !== "-") {
-        penerimaUnik.add(`nama:${nama}`);
-      }
-    });
-
-    return penerimaUnik.size;
-  }, [klaim]);
-
-  // Aktivitas terbaru berdasarkan tanggal klaim
+  // Aktivitas terbaru dari lima klaim terakhir di database.
   const aktivitas = useMemo(() => {
-    return klaim
+    return dataDashboard.aktivitas
       .map((item, index) => ({
         no: index + 1,
-        mitra: item.restoran || item.namaRestoran || item.mitra || "-",
-        penerima: item.nama || item.penerima || "-",
-        makanan: item.makanan || item.namaMakanan || "-",
-        status:
-          item.status || item.statusPembayaran || "Menunggu Konfirmasi",
+        mitra: item.mitra || item.restoran || item.nama_usaha || "-",
+        penerima: item.penerima || item.nama || item.nama_penerima || "-",
+        makanan: item.makanan || item.namaMakanan || item.nama_makanan || "-",
+        status: item.status || item.statusPembayaran || "Menunggu Konfirmasi",
         tanggal: bacaTanggal(item),
         index,
-        id: item.id ?? `${item.idMakanan ?? "klaim"}-${index}`,
+        id: item.id ?? `klaim-${index}`,
       }))
       .sort((a, b) => {
         if (a.tanggal && b.tanggal) {
           return b.tanggal.getTime() - a.tanggal.getTime();
         }
-
         if (a.tanggal) return -1;
         if (b.tanggal) return 1;
-
         return b.index - a.index;
       })
       .slice(0, 5)
       .map((item, index) => ({ ...item, no: index + 1 }));
-  }, [klaim]);
+  }, [dataDashboard.aktivitas]);
 
-  // Grafik jumlah klaim per hari selama tujuh hari terakhir
+  // Grafik klaim per hari selama tujuh hari terakhir, dari rekap SQL.
   const dataGrafik = useMemo(() => {
     const hariIni = new Date();
     hariIni.setHours(0, 0, 0, 0);
+
+    const jumlahPerTanggal = new Map(
+      dataDashboard.grafik.map((item) => [
+        String(item.tanggal).slice(0, 10),
+        Number(item.jumlah || 0),
+      ])
+    );
 
     const daftarHari = [];
 
@@ -250,27 +236,12 @@ function DashboardAdmin() {
           day: "2-digit",
           month: "short",
         }),
-        jumlah: 0,
+        jumlah: jumlahPerTanggal.get(formatTanggalKunci(tanggal)) || 0,
       });
     }
 
-    klaim.forEach((item) => {
-      const tanggalKlaim = bacaTanggal(item);
-      if (!tanggalKlaim) return;
-
-      tanggalKlaim.setHours(0, 0, 0, 0);
-
-      const hari = daftarHari.find(
-        (data) => data.tanggal.getTime() === tanggalKlaim.getTime()
-      );
-
-      if (hari) {
-        hari.jumlah += 1;
-      }
-    });
-
     return daftarHari;
-  }, [klaim]);
+  }, [dataDashboard.grafik]);
 
   // Skala sumbu Y: kelipatan 4 supaya 5 garis bantu selalu bilangan bulat
   const batasAtas = useMemo(() => {
