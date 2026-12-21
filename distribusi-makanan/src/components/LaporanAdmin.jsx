@@ -4,9 +4,6 @@ import "./DataPenggunaAdmin.css"; // latar, font, dan navbar bersama
 import "./LaporanAdmin.css";
 import AdminProfile from "./AdminProfile";
 
-const CLAIMS_KEY = "surplus_klaim";
-const MAKANAN_KEY = "surplus_makanan";
-
 /* ---------- Ikon ---------- */
 
 function LogoSurplus() {
@@ -93,110 +90,102 @@ function IkonCari() {
   );
 }
 
-/* ---------- Data ---------- */
+/* ---------- Data dari API MySQL ---------- */
 
-// Membaca data laporan dari localStorage
-const bacaLaporan = () => {
-  try {
-    const dataKlaim = JSON.parse(localStorage.getItem(CLAIMS_KEY) || "[]");
-    const daftarMakanan = JSON.parse(
-      localStorage.getItem(MAKANAN_KEY) || "[]"
+const API_LAPORAN = "http://localhost:3000/api/admin/laporan";
+
+const formatHarga = (harga) => {
+  if (
+    harga === undefined ||
+    harga === null ||
+    String(harga).trim() === "" ||
+    String(harga).toLowerCase() === "gratis" ||
+    Number(harga) === 0
+  ) {
+    return "Gratis";
+  }
+
+  if (String(harga).toLowerCase().includes("rp")) {
+    return String(harga);
+  }
+
+  return `Rp ${Number(harga).toLocaleString("id-ID")}`;
+};
+
+function normalisasiLaporan(data) {
+  if (!Array.isArray(data)) return [];
+
+  return data.map((item, index) => {
+    const tersedia = Number(
+      item.jumlahTersedia ?? item.jumlah_tersedia ?? item.ketersediaanJumlah ?? 0
     );
 
-    if (!Array.isArray(dataKlaim)) return [];
-
-    const makananList = Array.isArray(daftarMakanan) ? daftarMakanan : [];
-
-    return dataKlaim.map((item, index) => {
-      // Mencocokkan makanan berdasarkan ID, lalu berdasarkan nama
-      const makananMitra =
-        makananList.find(
-          (m) =>
-            item.idMakanan != null &&
-            m.id != null &&
-            String(m.id) === String(item.idMakanan)
-        ) ||
-        makananList.find(
-          (m) =>
-            String(m.makanan || m.nama || "").toLowerCase() ===
-              String(item.makanan || item.namaMakanan || "").toLowerCase() &&
-            String(m.restoran || m.namaMitra || "").toLowerCase() ===
-              String(item.restoran || item.namaMitra || "").toLowerCase()
-        );
-
-      // Nama Mitra dari data klaim atau data makanan
-      const namaMitra =
-        item.restoran ||
-        item.namaMitra ||
-        item.namaRestoran ||
-        makananMitra?.restoran ||
-        makananMitra?.namaMitra ||
-        makananMitra?.namaRestoran ||
-        "-";
-
-      // Jumlah awal makanan yang disediakan Mitra
-      const jumlahTersedia = Number(
-        makananMitra?.porsi ?? makananMitra?.jumlah ?? 0
-      );
-
-      // Format harga
-      const hargaAsli = item.harga;
-      let harga = "Gratis";
-
-      if (
-        hargaAsli !== undefined &&
-        hargaAsli !== null &&
-        String(hargaAsli).trim() !== ""
-      ) {
-        if (
-          Number(hargaAsli) === 0 ||
-          String(hargaAsli).toLowerCase() === "gratis"
-        ) {
-          harga = "Gratis";
-        } else if (String(hargaAsli).toLowerCase().includes("rp")) {
-          harga = hargaAsli;
-        } else {
-          harga = `Rp ${Number(hargaAsli).toLocaleString("id-ID")}`;
-        }
-      }
-
-      return {
-        id: item.id ?? `${item.idMakanan ?? "klaim"}-${index}`,
-        penerima: item.nama || item.penerima || "-",
-        namaMitra,
-        makanan: item.makanan || item.namaMakanan || "-",
-        harga,
-        jumlah: Number(item.jumlah) || 0,
-        ketersediaan: `${jumlahTersedia} porsi`,
-        alamat: item.alamat || "-",
-      };
-    });
-  } catch (error) {
-    console.error("Gagal membaca data laporan:", error);
-    return [];
-  }
-};
+    return {
+      id: item.id ?? `laporan-${index}`,
+      penerima: item.penerima || item.namaPenerima || item.nama_penerima || item.nama || "-",
+      namaMitra: item.namaMitra || item.nama_usaha || item.restoran || item.namaRestoran || "-",
+      makanan: item.makanan || item.namaMakanan || item.nama_makanan || "-",
+      harga: formatHarga(item.harga),
+      jumlah: Number(item.jumlah ?? 0),
+      ketersediaan: `${Number.isFinite(tersedia) ? tersedia : 0} porsi`,
+      alamat: item.alamat || item.lokasiMakanan || item.lokasi_makanan || "-",
+    };
+  });
+}
 
 /* ---------- Komponen ---------- */
 
 function LaporanAdmin() {
-  const [laporan, setLaporan] = useState(() => bacaLaporan());
+  const [laporan, setLaporan] = useState([]);
   const [pencarian, setPencarian] = useState("");
+  const [memuat, setMemuat] = useState(true);
+  const [galat, setGalat] = useState("");
 
   const location = useLocation();
 
-  // Memuat ulang laporan ketika data berubah
+  // Mengambil laporan langsung dari MySQL melalui Backend API.
+  // Event lokal hanya memicu pengambilan ulang dari database, bukan membaca localStorage.
   useEffect(() => {
-    const muatLaporan = () => {
-      setLaporan(bacaLaporan());
+    let masihAktif = true;
+
+    const muatLaporan = async () => {
+      try {
+        setGalat("");
+        setMemuat(true);
+
+        const response = await fetch(API_LAPORAN);
+        const hasil = await response.json();
+
+        if (!response.ok) {
+          throw new Error(hasil.message || "Gagal mengambil data laporan dari database.");
+        }
+
+        const daftar = Array.isArray(hasil)
+          ? hasil
+          : Array.isArray(hasil.data)
+            ? hasil.data
+            : [];
+
+        if (masihAktif) setLaporan(normalisasiLaporan(daftar));
+      } catch (error) {
+        console.error("Gagal mengambil laporan Admin:", error);
+        if (masihAktif) {
+          setLaporan([]);
+          setGalat(error.message || "Gagal mengambil data laporan dari database.");
+        }
+      } finally {
+        if (masihAktif) setMemuat(false);
+      }
     };
 
+    muatLaporan();
     window.addEventListener("storage", muatLaporan);
     window.addEventListener("surplus-claims-updated", muatLaporan);
     window.addEventListener("surplus-food-updated", muatLaporan);
     window.addEventListener("surplus-makanan-updated", muatLaporan);
 
     return () => {
+      masihAktif = false;
       window.removeEventListener("storage", muatLaporan);
       window.removeEventListener("surplus-claims-updated", muatLaporan);
       window.removeEventListener("surplus-food-updated", muatLaporan);
@@ -409,9 +398,13 @@ function LaporanAdmin() {
                 ) : (
                   <tr>
                     <td colSpan="7" className="laporan-empty">
-                      {laporan.length === 0
-                        ? "Belum ada data klaim makanan."
-                        : "Data laporan tidak ditemukan."}
+                      {memuat
+                        ? "Memuat data laporan..."
+                        : galat
+                          ? galat
+                          : laporan.length === 0
+                            ? "Belum ada data klaim makanan."
+                            : "Data laporan tidak ditemukan."}
                     </td>
                   </tr>
                 )}
