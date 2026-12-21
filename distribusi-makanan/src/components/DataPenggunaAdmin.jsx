@@ -3,71 +3,73 @@ import { Link, useLocation } from "react-router-dom";
 import "./DataPenggunaAdmin.css";
 import AdminProfile from "./AdminProfile";
 
-const ACCOUNTS_KEY = "surplus_accounts";
-const CLAIMS_KEY = "surplus_klaim";
+const API_ADMIN_PENGGUNA = "http://localhost:3000/api/admin/pengguna";
+const API_ADMIN_PENERIMA = "http://localhost:3000/api/admin/penerima";
 
-function bacaDataPengguna() {
-  try {
-    const accounts = JSON.parse(
-      localStorage.getItem(ACCOUNTS_KEY) || "[]"
-    );
+const normalisasi = (nilai) => String(nilai ?? "").trim().toLowerCase();
 
-    const klaim = JSON.parse(
-      localStorage.getItem(CLAIMS_KEY) || "[]"
-    );
+const normalisasiWhatsApp = (nilai) => {
+  const digit = String(nilai ?? "").replace(/\D/g, "");
+  if (digit.startsWith("62")) return `0${digit.slice(2)}`;
+  if (digit.startsWith("0")) return digit;
+  return digit ? `0${digit}` : "";
+};
 
-    // Data akun Admin dan Mitra
-    const dataAkun = accounts.map((account, index) => ({
-      id: account.id || `akun-${index}`,
-      nama:
-        account.namaPemilik ||
-        account.namaUsaha ||
-        account.nama ||
-        "-",
-      email: account.email || "-",
-      kontak: account.noHp || account.whatsapp || "-",
-      peran:
-        String(account.role || "").toLowerCase() === "mitra"
-          ? "Mitra"
-          : String(account.role || "").toLowerCase() === "admin"
-            ? "Admin"
-            : account.role || "Pengguna",
-      status: account.status || "Aktif",
-      sumber: "akun",
-      accountId: account.id || null,
-    }));
+const namaPeran = (role) => {
+  const nilai = normalisasi(role);
+  if (nilai === "mitra") return "Mitra";
+  if (nilai === "admin") return "Admin";
+  if (nilai === "penerima") return "Penerima";
+  return role || "Pengguna";
+};
 
-    // Data Penerima diambil dari klaim makanan
-    // Nomor WhatsApp digunakan untuk mencegah data ganda
-    const penerimaUnik = new Map();
+async function ambilDataPengguna() {
+  const response = await fetch(API_ADMIN_PENGGUNA);
+  const hasil = await response.json().catch(() => ({}));
 
-    klaim.forEach((item) => {
-      const nama = String(item.nama || "").trim();
-      const whatsapp = String(item.whatsapp || "").trim();
-
-      if (!nama || !whatsapp) return;
-
-      const kunci = whatsapp.replace(/[\s\-+()]/g, "");
-
-      if (!penerimaUnik.has(kunci)) {
-        penerimaUnik.set(kunci, {
-          id: `penerima-${kunci}`,
-          nama,
-          email: "-",
-          kontak: whatsapp,
-          peran: "Penerima",
-          status: "Aktif",
-          sumber: "klaim",
-          whatsappAsli: whatsapp,
-        });
-      }
-    });
-
-    return [...dataAkun, ...penerimaUnik.values()];
-  } catch (error) {
-    console.error("Gagal membaca data pengguna:", error);
-    return [];
+  if (!response.ok) {
+    throw new Error(hasil.message || "Gagal mengambil data pengguna dari database.");
   }
+
+  const dataAkun = (Array.isArray(hasil.accounts) ? hasil.accounts : []).map((account) => ({
+    id: account.id,
+    nama: account.nama_pemilik || account.nama_usaha || account.username || "-",
+    email: account.email || "-",
+    kontak: account.no_hp || "-",
+    peran: namaPeran(account.role),
+    status: account.status || "Aktif",
+    sumber: "akun",
+    accountId: account.id,
+    namaUsahaAsli: account.nama_usaha || "",
+  }));
+
+  const dataPenerima = (Array.isArray(hasil.recipients) ? hasil.recipients : []).map((penerima) => ({
+    id: `penerima-${penerima.whatsapp}`,
+    nama: penerima.nama || "-",
+    email: "-",
+    kontak: penerima.whatsapp || "-",
+    peran: "Penerima",
+    status: "Aktif",
+    sumber: "klaim",
+    whatsappAsli: penerima.whatsapp || "",
+  }));
+
+  return [...dataAkun, ...dataPenerima];
+}
+
+async function kirimPermintaan(url, method, body) {
+  const options = { method, headers: {} };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  const response = await fetch(url, options);
+  const hasil = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(hasil.message || "Permintaan ke server gagal.");
+  }
+  return hasil;
 }
 
 function LogoSurplus() {
@@ -157,7 +159,7 @@ function DeleteIcon() {
 
 function DataPengguna() {
   const [search, setSearch] = useState("");
-  const [pengguna, setPengguna] = useState(bacaDataPengguna);
+  const [pengguna, setPengguna] = useState([]);
   const [editId, setEditId] = useState(null);
   const [formEdit, setFormEdit] = useState({});
   const [pesan, setPesan] = useState("");
@@ -174,23 +176,28 @@ function DataPengguna() {
     { label: "Laporan", to: "/admin/laporan" },
   ];
 
-  // Memuat ulang data saat halaman dibuka atau data klaim berubah
+  // Mengambil data akun dan penerima langsung dari MySQL melalui API.
   useEffect(() => {
-    const muatDataPengguna = () => {
-      setPengguna(bacaDataPengguna());
+    let aktif = true;
+
+    const muatDataPengguna = async () => {
+      try {
+        const data = await ambilDataPengguna();
+        if (aktif) setPengguna(data);
+      } catch (error) {
+        console.error("Gagal mengambil data pengguna:", error);
+        if (aktif) setPesan(error.message || "Gagal mengambil data pengguna dari database.");
+      }
     };
 
     muatDataPengguna();
-
     window.addEventListener("storage", muatDataPengguna);
     window.addEventListener("surplus-claims-updated", muatDataPengguna);
 
     return () => {
+      aktif = false;
       window.removeEventListener("storage", muatDataPengguna);
-      window.removeEventListener(
-        "surplus-claims-updated",
-        muatDataPengguna
-      );
+      window.removeEventListener("surplus-claims-updated", muatDataPengguna);
     };
   }, []);
 
@@ -219,98 +226,52 @@ function DataPengguna() {
     setPesan("");
   };
 
-  // Menyimpan perubahan akun Admin/Mitra ke localStorage
-  const simpanEdit = (e) => {
+  // Menyimpan perubahan akun atau data penerima ke MySQL melalui API.
+  const simpanEdit = async (e) => {
     e.preventDefault();
 
     const dataBaru = {
       ...formEdit,
-      nama: formEdit.nama.trim(),
-      email: formEdit.email.trim(),
-      kontak: formEdit.kontak.trim(),
+      nama: String(formEdit.nama || "").trim(),
+      email: String(formEdit.email || "").trim(),
+      kontak: String(formEdit.kontak || "").trim(),
     };
 
-    if (dataBaru.sumber === "akun") {
-      try {
-        const accounts = JSON.parse(
-          localStorage.getItem(ACCOUNTS_KEY) || "[]"
-        );
-
-        const accountsBaru = accounts.map((account, index) => {
-          const id = account.id || `akun-${index}`;
-
-          if (id !== editId) return account;
-
-          return {
-            ...account,
-            namaPemilik:
-              dataBaru.peran === "Mitra"
-                ? dataBaru.nama
-                : account.namaPemilik,
-            namaUsaha:
-              dataBaru.peran === "Mitra"
-                ? dataBaru.nama
-                : account.namaUsaha,
-            nama:
-              dataBaru.peran === "Admin"
-                ? dataBaru.nama
-                : account.nama,
-            email: dataBaru.email,
-            noHp: dataBaru.kontak,
-            role: dataBaru.peran.toLowerCase(),
-            status: dataBaru.status,
-          };
-        });
-
-        localStorage.setItem(
-          ACCOUNTS_KEY,
-          JSON.stringify(accountsBaru)
-        );
-      } catch (error) {
-        console.error("Gagal menyimpan akun:", error);
-        setPesan("Gagal menyimpan perubahan akun.");
-        return;
-      }
-    } else if (dataBaru.sumber === "klaim") {
-      // Nama dan nomor kontak penerima berasal dari data klaim.
-      // Perubahan diterapkan pada semua klaim dengan nomor yang sama.
-      try {
-        const klaim = JSON.parse(
-          localStorage.getItem(CLAIMS_KEY) || "[]"
-        );
-
-        const nomorLama = String(
-          dataBaru.whatsappAsli || dataBaru.kontak
-        ).replace(/[\s\-+()]/g, "");
-
-        const klaimBaru = klaim.map((item) => {
-          const nomorItem = String(item.whatsapp || "").replace(
-            /[\s\-+()]/g,
-            ""
-          );
-
-          if (nomorItem !== nomorLama) return item;
-
-          return {
-            ...item,
-            nama: dataBaru.nama,
-            whatsapp: dataBaru.kontak,
-          };
-        });
-
-        localStorage.setItem(CLAIMS_KEY, JSON.stringify(klaimBaru));
-
-        window.dispatchEvent(new Event("surplus-claims-updated"));
-      } catch (error) {
-        console.error("Gagal menyimpan data penerima:", error);
-        setPesan("Gagal menyimpan perubahan data penerima.");
-        return;
-      }
+    if (!dataBaru.nama || !dataBaru.kontak) {
+      setPesan("Nama dan kontak wajib diisi.");
+      return;
     }
 
-    setPengguna(bacaDataPengguna());
-    setEditId(null);
-    setPesan("Data pengguna berhasil diperbarui.");
+    try {
+      if (dataBaru.sumber === "akun") {
+        await kirimPermintaan(
+          `${API_ADMIN_PENGGUNA}/${encodeURIComponent(dataBaru.accountId ?? editId)}`,
+          "PUT",
+          {
+            nama: dataBaru.nama,
+            email: dataBaru.email,
+            kontak: dataBaru.kontak,
+            role: String(dataBaru.peran || "Mitra").toLowerCase(),
+            status: dataBaru.status || "Aktif",
+          }
+        );
+      } else if (dataBaru.sumber === "klaim") {
+        await kirimPermintaan(API_ADMIN_PENERIMA, "PATCH", {
+          whatsappLama: dataBaru.whatsappAsli || dataBaru.kontak,
+          nama: dataBaru.nama,
+          whatsapp: normalisasiWhatsApp(dataBaru.kontak),
+        });
+      }
+
+      const dataTerbaru = await ambilDataPengguna();
+      setPengguna(dataTerbaru);
+      setEditId(null);
+      setPesan("Data pengguna berhasil diperbarui.");
+      window.dispatchEvent(new Event("surplus-claims-updated"));
+    } catch (error) {
+      console.error("Gagal menyimpan perubahan pengguna:", error);
+      setPesan(error.message || "Gagal menyimpan perubahan pengguna.");
+    }
   };
 
   // Klik tombol hapus: tampilkan kotak konfirmasi sendiri
@@ -319,60 +280,35 @@ function DataPengguna() {
     setHapusTarget(item);
   };
 
-  // Dijalankan ketika admin menekan "Hapus" di kotak konfirmasi
-  const konfirmasiHapus = () => {
+  // Menghapus akun dari users atau seluruh riwayat klaim nomor penerima.
+  const konfirmasiHapus = async () => {
     const item = hapusTarget;
-
     if (!item) return;
 
     try {
       if (item.sumber === "akun") {
-        const accounts = JSON.parse(
-          localStorage.getItem(ACCOUNTS_KEY) || "[]"
-        );
-
-        const accountsBaru = accounts.filter((account, index) => {
-          const id = account.id || `akun-${index}`;
-          return id !== item.id;
-        });
-
-        localStorage.setItem(
-          ACCOUNTS_KEY,
-          JSON.stringify(accountsBaru)
+        await kirimPermintaan(
+          `${API_ADMIN_PENGGUNA}/${encodeURIComponent(item.accountId ?? item.id)}`,
+          "DELETE"
         );
       } else if (item.sumber === "klaim") {
-        // Menghapus data klaim milik penerima ini.
-        // Catatan: semua riwayat klaim dengan nomor yang sama ikut terhapus.
-        const klaim = JSON.parse(
-          localStorage.getItem(CLAIMS_KEY) || "[]"
+        const nomor = normalisasiWhatsApp(item.whatsappAsli || item.kontak);
+        await kirimPermintaan(
+          `${API_ADMIN_PENERIMA}?whatsapp=${encodeURIComponent(nomor)}`,
+          "DELETE"
         );
-
-        const nomorHapus = String(
-          item.whatsappAsli || item.kontak
-        ).replace(/[\s\-+()]/g, "");
-
-        const klaimBaru = klaim.filter((data) => {
-          const nomorData = String(data.whatsapp || "").replace(
-            /[\s\-+()]/g,
-            ""
-          );
-
-          return nomorData !== nomorHapus;
-        });
-
-        localStorage.setItem(CLAIMS_KEY, JSON.stringify(klaimBaru));
-
-        window.dispatchEvent(new Event("surplus-claims-updated"));
       }
 
-      setPengguna(bacaDataPengguna());
+      const dataTerbaru = await ambilDataPengguna();
+      setPengguna(dataTerbaru);
       setPesan("Data pengguna berhasil dihapus.");
+      window.dispatchEvent(new Event("surplus-claims-updated"));
     } catch (error) {
       console.error("Gagal menghapus data pengguna:", error);
-      setPesan("Gagal menghapus data pengguna.");
+      setPesan(error.message || "Gagal menghapus data pengguna.");
+    } finally {
+      setHapusTarget(null);
     }
-
-    setHapusTarget(null);
   };
 
   return (
