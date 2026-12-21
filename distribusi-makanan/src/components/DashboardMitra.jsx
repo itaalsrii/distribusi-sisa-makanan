@@ -10,9 +10,10 @@ import KatalogMakanan from './KatalogMakanan';
 import LaporanMitra from './LaporanMitra';
 import './DashboardMitra.css';
 
-const API_MAKANAN = 'http://localhost:3000/api/makanan';
+const API_BASE = 'http://localhost:3000/api';
+const API_MAKANAN = `${API_BASE}/makanan`;
+const API_KLAIM_MITRA = `${API_BASE}/klaim/mitra`;
 
-// baca data Mitra yang lagi login (disimpan oleh Login.jsx)
 function bacaSession() {
   try {
     return JSON.parse(localStorage.getItem('surplus_session') || 'null');
@@ -21,116 +22,167 @@ function bacaSession() {
   }
 }
 
-// baca array dari localStorage, aman dari error
-function bacaList(key) {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) || '[]');
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
-
-const samaNama = (a, b) =>
-  String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
-
 const totalPorsi = (daftarKlaim) =>
-  daftarKlaim.reduce((total, k) => total + Number(k.jumlah || 0), 0);
+  daftarKlaim.reduce((total, klaim) => total + Number(klaim.jumlah || 0), 0);
+
+async function ambilJSON(url) {
+  const response = await fetch(url);
+  const hasil = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(hasil.message || `Permintaan gagal (HTTP ${response.status})`);
+  }
+  return hasil;
+}
 
 export default function DashboardMitra() {
   const [session] = useState(bacaSession);
   const [activePage, setActivePage] = useState('home');
   const [makananMitra, setMakananMitra] = useState([]);
+  const [klaimMitra, setKlaimMitra] = useState([]);
+  const [errorData, setErrorData] = useState('');
 
-  const namaMitra = session?.namaUsaha || session?.nama;
+  const namaMitra = session?.namaUsaha || session?.nama_usaha || session?.nama;
 
-  // ambil makanan dari database tiap kali Beranda dibuka
   useEffect(() => {
-    if (!namaMitra || activePage !== 'home') return;
+    if (!namaMitra || activePage !== 'home') return undefined;
 
-    fetch(`${API_MAKANAN}?nama_usaha=${encodeURIComponent(namaMitra)}`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Gagal ambil data makanan');
-        return res.json();
-      })
-      .then((rows) => {
-        // urutan dibalik jadi lama -> baru, sesuai hitungan di bawah
-        setMakananMitra(
-          [...rows].reverse().map((row) => ({
-            id: row.id,
-            makanan: row.nama_makanan,
-            gambar: row.gambar
-          }))
-        );
-      })
-      .catch((err) => console.error(err));
+    let masihAktif = true;
+
+    const muatRingkasan = async () => {
+      setErrorData('');
+      try {
+        const parameter = `nama_usaha=${encodeURIComponent(namaMitra)}`;
+        const [rowsMakanan, rowsKlaim] = await Promise.all([
+          ambilJSON(`${API_MAKANAN}?${parameter}`),
+          ambilJSON(`${API_KLAIM_MITRA}?${parameter}`),
+        ]);
+
+        if (!Array.isArray(rowsMakanan) || !Array.isArray(rowsKlaim)) {
+          throw new Error('Format data dari server tidak sesuai.');
+        }
+
+        if (masihAktif) {
+          setMakananMitra(
+            [...rowsMakanan].reverse().map((row) => ({
+              id: row.id,
+              makanan: row.nama_makanan,
+              gambar: row.gambar,
+            }))
+          );
+          setKlaimMitra(rowsKlaim);
+        }
+      } catch (error) {
+        console.error('Gagal memuat ringkasan Mitra:', error);
+        if (masihAktif) setErrorData(error.message || 'Gagal memuat data Mitra.');
+      }
+    };
+
+    muatRingkasan();
+
+    return () => {
+      masihAktif = false;
+    };
   }, [namaMitra, activePage]);
 
-  // belum login atau bukan Mitra -> balik ke halaman login
   if (!session || session.role !== 'mitra') {
     return <Navigate to="/login" replace />;
   }
 
-  // klaim penerima masih dari localStorage
-  const klaimMitra = bacaList('surplus_klaim').filter((k) => samaNama(k.restoran, namaMitra));
-
-  // klaim yang ditolak nggak dihitung
-  const klaimAktif = klaimMitra.filter((k) => k.status !== 'Ditolak');
-  const klaimSelesai = klaimAktif.filter((k) => k.status === 'Selesai');
-  const klaimBerjalan = klaimAktif.filter((k) => k.status !== 'Selesai');
+  const klaimAktif = klaimMitra.filter((klaim) => klaim.status !== 'Ditolak');
+  const klaimSelesai = klaimAktif.filter((klaim) => klaim.status === 'Selesai');
+  const klaimBerjalan = klaimAktif.filter((klaim) => klaim.status !== 'Selesai');
 
   const totalPendapatan = klaimSelesai.reduce(
-    (total, k) => total + Number(k.harga || 0) * Number(k.jumlah || 1),
+    (total, klaim) =>
+      total + Number(klaim.harga || 0) * Number(klaim.jumlah || 0),
     0
   );
 
   const daftarMakanan = [];
-  [...makananMitra].reverse().forEach((m) => {
-    const klaimMakanan = klaimAktif.filter((k) => k.idMakanan === m.id);
-    const porsiSelesai = totalPorsi(klaimMakanan.filter((k) => k.status === 'Selesai'));
-    const porsiBerjalan = totalPorsi(klaimMakanan.filter((k) => k.status !== 'Selesai'));
+  [...makananMitra].reverse().forEach((makanan) => {
+    const klaimUntukMakanan = klaimAktif.filter(
+      (klaim) => String(klaim.idMakanan) === String(makanan.id)
+    );
+    const klaimMakananSelesai = klaimUntukMakanan.filter(
+      (klaim) => klaim.status === 'Selesai'
+    );
+    const klaimMakananBerjalan = klaimUntukMakanan.filter(
+      (klaim) => klaim.status !== 'Selesai'
+    );
+    const porsiSelesai = totalPorsi(klaimMakananSelesai);
+    const porsiBerjalan = totalPorsi(klaimMakananBerjalan);
 
     if (porsiBerjalan > 0) {
       daftarMakanan.push({
-        id: `${m.id}-berjalan`,
-        nama: m.makanan,
+        id: `${makanan.id}-berjalan`,
+        nama: makanan.makanan,
         porsi: porsiBerjalan,
         status: 'menunggu',
-        foto: m.gambar || null
+        foto: makanan.gambar || null,
       });
     }
+
     if (porsiSelesai > 0) {
       daftarMakanan.push({
-        id: `${m.id}-selesai`,
-        nama: m.makanan,
+        id: `${makanan.id}-selesai`,
+        nama: makanan.makanan,
         porsi: porsiSelesai,
         status: 'disalurkan',
-        foto: m.gambar || null
+        foto: makanan.gambar || null,
       });
     }
   });
-  const daftarMakananTampil = daftarMakanan.slice(0, 6); // biar panel nggak kepanjangan
+
+  const daftarMakananTampil = daftarMakanan.slice(0, 6);
 
   const stats = [
-    { icon: 'package', label: 'Makanan Dibagikan', value: `${makananMitra.length} Item`, color: '#94a3b8' },
-    { icon: 'clock', label: 'Sedang Tersalurkan', value: `${klaimBerjalan.length} Item`, color: '#f59e0b' },
-    { icon: 'checkCircle', label: 'Sudah Tersalurkan', value: `${klaimSelesai.length} Item`, color: '#22c55e' },
+    {
+      icon: 'package',
+      label: 'Makanan Dibagikan',
+      value: `${makananMitra.length} Item`,
+      color: '#94a3b8',
+    },
+    {
+      icon: 'clock',
+      label: 'Sedang Tersalurkan',
+      value: `${klaimBerjalan.length} Item`,
+      color: '#f59e0b',
+    },
+    {
+      icon: 'checkCircle',
+      label: 'Sudah Tersalurkan',
+      value: `${klaimSelesai.length} Item`,
+      color: '#22c55e',
+    },
     {
       icon: 'dollar',
       label: 'Total Pendapatan',
       value: `Rp ${totalPendapatan.toLocaleString('id-ID')}`,
-      color: '#22c55e'
-    }
+      color: '#22c55e',
+    },
   ];
 
   return (
     <div className="dashboard-mitra">
-      <MitraNavbar activePage={activePage} setActivePage={setActivePage} namaMitra={namaMitra} />
+      <MitraNavbar
+        activePage={activePage}
+        setActivePage={setActivePage}
+        namaMitra={namaMitra}
+      />
 
       <main className="dashboard-mitra-main">
         {activePage === 'home' && (
           <div className="dashboard-mitra-beranda">
-            <WelcomeHero namaMitra={namaMitra} onBagikan={() => setActivePage('makanan')} />
+            <WelcomeHero
+              namaMitra={namaMitra}
+              onBagikan={() => setActivePage('makanan')}
+            />
+
+            {errorData && (
+              <p role="alert" style={{ color: '#f87171', marginBottom: 16 }}>
+                {errorData}
+              </p>
+            )}
 
             <div className="dashboard-mitra-stats">
               {stats.map((item) => (
