@@ -1,26 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import './LaporanMitra.css';
 
-const KEY_KLAIM = 'surplus_klaim';
+const API_KLAIM_MITRA = 'http://localhost:3000/api/klaim/mitra';
 const KOLOM = ['Nama Penerima', 'Tanggal/Waktu', 'Nama Makanan', 'Jumlah', 'Nominal', 'Alamat'];
-
-function bacaKlaim() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY_KLAIM) || '[]');
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
-}
 
 const samaNama = (a, b) =>
   String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
 
+// Mengutamakan waktu_klaim dari database. ID klaim MySQL berupa angka,
+// jadi jangan diperlakukan sebagai timestamp.
 function waktuKlaim(k) {
-  const w = parseInt(String(k.id).split('-')[0], 10);
-  if (w) return w;
-  const t = Date.parse(k.waktuKlaim);
-  return Number.isNaN(t) ? 0 : t;
+  const nilaiWaktu = k.waktuKlaim || k.waktu_klaim;
+
+  if (nilaiWaktu) {
+    // Format MySQL "YYYY-MM-DD HH:mm:ss" diubah menjadi format lokal yang dikenali browser.
+    const teksWaktu = String(nilaiWaktu).trim().replace(' ', 'T');
+    const hasil = new Date(teksWaktu).getTime();
+    if (!Number.isNaN(hasil)) return hasil;
+  }
+
+  // Cadangan untuk data lama yang ID-nya menggunakan timestamp.
+  const id = String(k.id || '');
+  const kemungkinanTimestamp = parseInt(id.split('-')[0], 10);
+  return Number.isFinite(kemungkinanTimestamp) && kemungkinanTimestamp > 100000000000
+    ? kemungkinanTimestamp
+    : 0;
 }
 
 const dua = (n) => String(n).padStart(2, '0');
@@ -34,11 +38,19 @@ function formatWaktu(k) {
   return `${formatTanggal(d)} ${dua(d.getHours())}:${dua(d.getMinutes())}`;
 }
 
-const nominalKlaim = (k) => Number(k.harga || 0) * Number(k.jumlah || 1);
+// Gunakan total_harga/totalHarga dari database jika tersedia.
+// Jika tidak tersedia, hitung dari harga per porsi x jumlah porsi.
+const nominalKlaim = (k) => {
+  const totalDatabase = k.totalHarga ?? k.total_harga;
+  if (totalDatabase !== undefined && totalDatabase !== null && totalDatabase !== '') {
+    return Number(totalDatabase) || 0;
+  }
+  return Number(k.harga || 0) * Number(k.jumlah || 1);
+};
 
 const rupiah = (total) => (total === 0 ? 'Rp 0 (Gratis)' : `Rp ${total.toLocaleString('id-ID')}`);
 
-const alamatKlaim = (k) => k.alamatPenerima || '-';
+const alamatKlaim = (k) => k.alamatPenerima || k.alamat_penerima || '-';
 
 const esc = (teks) =>
   String(teks ?? '')
@@ -59,38 +71,71 @@ function IkonFile({ children }) {
 }
 
 export default function LaporanMitra({ namaMitra }) {
-  const [semuaKlaim, setSemuaKlaim] = useState(bacaKlaim);
+  const [semuaKlaim, setSemuaKlaim] = useState([]);
 
-  // update otomatis kalau klaim berubah
+  // Ambil data klaim milik Mitra dari API yang membaca tabel MySQL.
   useEffect(() => {
-    const muat = () => setSemuaKlaim(bacaKlaim());
-    window.addEventListener('storage', muat);
-    window.addEventListener('surplus-claims-updated', muat);
-    return () => {
-      window.removeEventListener('storage', muat);
-      window.removeEventListener('surplus-claims-updated', muat);
-    };
-  }, []);
+    let masihAktif = true;
 
-  // rekapitulasi penyaluran
+    const muatKlaim = async () => {
+      if (!namaMitra || !String(namaMitra).trim()) {
+        setSemuaKlaim([]);
+        return;
+      }
+
+      try {
+        const url = `${API_KLAIM_MITRA}?nama_usaha=${encodeURIComponent(String(namaMitra).trim())}`;
+        const respons = await fetch(url);
+
+        if (!respons.ok) {
+          throw new Error(`Gagal mengambil data klaim. HTTP ${respons.status}`);
+        }
+
+        const data = await respons.json();
+        if (!Array.isArray(data)) {
+          throw new Error('Format data klaim dari server tidak sesuai.');
+        }
+
+        if (masihAktif) setSemuaKlaim(data);
+      } catch (error) {
+        console.error('Gagal memuat laporan Mitra dari MySQL:', error);
+        if (masihAktif) setSemuaKlaim([]);
+      }
+    };
+
+    muatKlaim();
+
+    // Muat ulang ketika komponen lain memberi tahu bahwa data klaim berubah.
+    const perbarui = () => muatKlaim();
+    window.addEventListener('surplus-claims-updated', perbarui);
+    window.addEventListener('focus', perbarui);
+
+    return () => {
+      masihAktif = false;
+      window.removeEventListener('surplus-claims-updated', perbarui);
+      window.removeEventListener('focus', perbarui);
+    };
+  }, [namaMitra]);
+
+  // Rekapitulasi hanya menghitung penyaluran yang sudah selesai.
   const baris = semuaKlaim
-    .filter((k) => samaNama(k.restoran, namaMitra) && k.status === 'Selesai')
+    .filter((k) => samaNama(k.restoran || k.nama_usaha, namaMitra) && k.status === 'Selesai')
     .sort((a, b) => waktuKlaim(b) - waktuKlaim(a));
 
   const totalPorsi = baris.reduce((t, k) => t + Number(k.jumlah || 0), 0);
   const totalNominal = baris.reduce((t, k) => t + nominalKlaim(k), 0);
 
   const namaFile = (ekstensi) =>
-    `rekap-penyaluran-${String(namaMitra).trim().toLowerCase().replace(/\s+/g, '-')}-${formatTanggal(new Date())}.${ekstensi}`;
+    `rekap-penyaluran-${String(namaMitra || 'mitra').trim().toLowerCase().replace(/\s+/g, '-')}-${formatTanggal(new Date())}.${ekstensi}`;
 
-  // isi tabel dipakai bareng untuk Excel dan PDF
+  // Isi tabel dipakai bersama untuk Excel dan PDF.
   const buatTabel = () => {
     const isi = baris
       .map(
         (k) => `<tr>
-          <td>${esc(k.nama)}</td>
+          <td>${esc(k.nama || k.nama_penerima || '-')}</td>
           <td>${esc(formatWaktu(k))}</td>
-          <td>${esc(k.makanan)}</td>
+          <td>${esc(k.makanan || k.nama_makanan || '-')}</td>
           <td>${esc(k.jumlah)}</td>
           <td>${esc(rupiah(nominalKlaim(k)))}</td>
           <td>${esc(alamatKlaim(k))}</td>
@@ -206,9 +251,9 @@ export default function LaporanMitra({ namaMitra }) {
             )}
             {baris.map((k) => (
               <tr key={k.id}>
-                <td><strong>{k.nama}</strong></td>
+                <td><strong>{k.nama || k.nama_penerima}</strong></td>
                 <td>{formatWaktu(k)}</td>
-                <td>{k.makanan}</td>
+                <td>{k.makanan || k.nama_makanan}</td>
                 <td>{k.jumlah}</td>
                 <td>
                   {nominalKlaim(k) === 0 ? <span className="lk-gratis">Gratis</span> : rupiah(nominalKlaim(k))}
