@@ -5,6 +5,22 @@ const API_KLAIM_MITRA = 'http://localhost:3000/api/klaim/mitra';
 const API_UBAH_KLAIM = 'http://localhost:3000/api/klaim';
 const OPSI_STATUS = ['Diproses', 'Siap Diambil/Dikirim', 'Selesai'];
 
+// Urutan tahapan status. Status hanya boleh maju satu tahap demi satu tahap
+// (tidak boleh langsung lompat, misalnya dari Diproses langsung ke Selesai).
+// Mundur ke tahap sebelumnya tetap diperbolehkan.
+const URUTAN_STATUS = ['Menunggu Konfirmasi', 'Diproses', 'Siap Diambil/Dikirim', 'Selesai'];
+
+const bolehPindahStatus = (dari, ke) => {
+  const posisiKe = URUTAN_STATUS.indexOf(ke);
+  if (posisiKe === -1) return true;
+  // status lama yang tidak ada di urutan dianggap berada sebelum tahap pertama
+  const posisiDari = URUTAN_STATUS.indexOf(dari);
+  return posisiKe <= posisiDari + 1;
+};
+
+// seberapa sering badge notifikasi mengecek klaim baru ke server (milidetik). 15000 = 15 detik
+const INTERVAL_CEK_BADGE = 15000;
+
 const kelasStatus = {
   'Menunggu Konfirmasi': 'pp-warna-warning',
   Disetujui: 'pp-warna-info',
@@ -49,6 +65,74 @@ const metodeBayar = (klaim) =>
 
 const perluVerifikasi = (klaim) =>
   ['QRIS', 'Virtual Account'].includes(metodeBayar(klaim));
+
+// Klaim dihitung "perlu tindakan" selama Mitra belum selesai menanganinya:
+// - status masih "Menunggu Konfirmasi", atau
+// - pembayaran QRIS/Virtual Account masih "Menunggu Verifikasi".
+// Klaim yang sudah Selesai atau Ditolak tidak dihitung lagi.
+const perluTindakan = (klaim) => {
+  if (klaim.status === 'Selesai' || klaim.status === 'Ditolak') return false;
+
+  const statusBayar = klaim.statusPembayaran || 'Menunggu Verifikasi';
+  const statusBelumDiproses = klaim.status === 'Menunggu Konfirmasi';
+  const pembayaranBelumDicek =
+    perluVerifikasi(klaim) && statusBayar === 'Menunggu Verifikasi';
+
+  return statusBelumDiproses || pembayaranBelumDicek;
+};
+
+// Badge angka untuk tombol "Pengajuan Penerima" di dashboard Mitra.
+// Pakai di dashboard:  import PengajuanPenerima, { BadgePengajuan } from './PengajuanPenerima';
+// Di MitraNavbar dipakai dengan className="mitra-badge" supaya mengikuti gaya navbar.
+export function BadgePengajuan({ namaMitra, className = 'pp-notif-badge' }) {
+  const [jumlah, setJumlah] = useState(0);
+
+  const hitung = useCallback(async () => {
+    const nama = String(namaMitra || '').trim();
+    if (!nama) {
+      setJumlah(0);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${API_KLAIM_MITRA}?nama_usaha=${encodeURIComponent(nama)}`
+      );
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data)) return;
+      setJumlah(data.filter(perluTindakan).length);
+    } catch {
+      // gagal sementara (server mati, dll): biarkan angka terakhir tetap tampil
+    }
+  }, [namaMitra]);
+
+  useEffect(() => {
+    hitung();
+
+    // Mitra mengubah status/pembayaran -> angka langsung diperbarui.
+    window.addEventListener('surplus-claims-updated', hitung);
+    // Klaim baru dari Penerima masuk lewat cek berkala dan saat tab dibuka kembali.
+    window.addEventListener('focus', hitung);
+    const timer = setInterval(hitung, INTERVAL_CEK_BADGE);
+
+    return () => {
+      window.removeEventListener('surplus-claims-updated', hitung);
+      window.removeEventListener('focus', hitung);
+      clearInterval(timer);
+    };
+  }, [hitung]);
+
+  if (jumlah <= 0) return null;
+
+  return (
+    <span
+      className={className}
+      aria-label={`${jumlah} pengajuan perlu ditindaklanjuti`}
+    >
+      {jumlah > 99 ? '99+' : jumlah}
+    </span>
+  );
+}
 
 export default function PengajuanPenerima({ namaMitra }) {
   const [semuaKlaim, setSemuaKlaim] = useState([]);
@@ -143,6 +227,11 @@ export default function PengajuanPenerima({ namaMitra }) {
 
   const ubahStatus = async (klaim, statusBaru) => {
     if (klaim.status === 'Selesai' || klaim.status === 'Ditolak') return;
+
+    if (!bolehPindahStatus(klaim.status, statusBaru)) {
+      window.alert('Status harus diubah bertahap, tidak bisa langsung lompat ke tahap berikutnya.');
+      return;
+    }
 
     if (statusBaru === 'Selesai') {
       if (perluVerifikasi(klaim) && klaim.statusPembayaran !== 'Terverifikasi') {
@@ -294,7 +383,7 @@ export default function PengajuanPenerima({ namaMitra }) {
                             onChange={(e) => ubahStatus(klaim, e.target.value)}
                           >
                             {opsi.map((status) => (
-                              <option key={status} value={status}>{status}</option>
+                              <option key={status} value={status} disabled={!bolehPindahStatus(klaim.status, status)}>{status}</option>
                             ))}
                           </select>
                         )}

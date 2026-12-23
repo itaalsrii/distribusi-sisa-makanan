@@ -85,6 +85,40 @@
 .pp-modal-aksi { display: flex; justify-content: flex-end; margin-top: 14px; }
 .pp-btn-tutup { padding: 9px 22px; border: 1px solid #3a393f; border-radius: 999px; background: #27262b; color: #fff; font: 500 12px "DM Sans", sans-serif; cursor: pointer; }
 
+/* ===== BADGE ANGKA NOTIFIKASI (di tombol "Pengajuan Penerima") =====
+   Tombol induknya harus position: relative. */
+.pp-notif-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 2;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #111113;
+  border-radius: 999px;
+  background: #fff;
+  color: #a3171b;
+  font: 800 12px/1 "DM Sans", sans-serif;
+  box-shadow: 0 2px 8px rgba(0,0,0,.45);
+  pointer-events: none;
+  animation: pp-notif-muncul .25s ease-out, pp-notif-denyut 2.2s ease-in-out .4s infinite;
+}
+@keyframes pp-notif-muncul {
+  from { transform: scale(.4); opacity: 0; }
+  to   { transform: scale(1);  opacity: 1; }
+}
+@keyframes pp-notif-denyut {
+  0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,.45), 0 0 0 0 rgba(255,255,255,.5); }
+  50%      { box-shadow: 0 2px 8px rgba(0,0,0,.45), 0 0 0 6px rgba(255,255,255,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-notif-badge { animation: none; }
+}
+
 /* ===== TABLET ===== */
 @media (max-width: 900px) {
   .pp-judul { font-size: 26px; }
